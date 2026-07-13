@@ -1,10 +1,3 @@
-# Automatically appends the profile to aws commands
-# Uses 'terrafor-user' profile for aws cli commands by default but can be overridden by setting AWS_PROFILE
-aws() {
-  local profile=${AWS_PROFILE:-terraform-user}
-  command aws "$@" --profile $profile
-}
-
 # Get the current AWS SSO expiration time. Used by p10k to display the AWS SSO expiration time in the prompt.
 aws_sso_expiry() {
     local cache_dir="$HOME/.aws/cli/cache"
