@@ -35,12 +35,14 @@ case_no-fetch() {
   hits=$(grep -rl zinit $REPO/dot_zshrc $REPO/dot_config/zsh 2>/dev/null)
   assert_eq "no zinit left in dot_zshrc or dot_config/zsh" "" "$hits"
 
-  # Logging mocks in ~/bin, which .zshenv puts first on PATH. The first start may fill
-  # caches and build the compinit dump; the second, warm one must run none of them.
+  # Logging mocks in ~/bin, which .zshenv puts first on PATH. The first start may build
+  # the compinit dump, but no start runs git, curl or wget.
   local log=$SB/fetch.log t
   mkdir -p $SB_HOME/bin
   for t in git curl wget; do ln -sf $MOCK_BIN/_mock $SB_HOME/bin/$t; done
+  : >| $log
   sb_zsh MOCK_LOG=$log -- -i -c exit >/dev/null 2>&1
+  assert_eq "cold start runs no git, curl or wget" "" "$(<$log)"
   : >| $log
   trace=$(sb_zsh MOCK_LOG=$log -- -x -i -c exit 2>&1 >/dev/null)
   assert_eq "warm start runs no git, curl or wget" "" "$(<$log)"

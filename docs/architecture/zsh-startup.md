@@ -106,7 +106,6 @@ sudo bind when they load.
 | `.zwc` beside each plugin and config file | `.chezmoiscripts/run_onchange_after_20-zsh-zcompile.sh.tmpl` at apply time | a pin or a zsh source changes the hash in the script. Between applies, zsh skips a `.zwc` that is older than its source, so a hand edit takes effect |
 | `$XDG_CACHE_HOME/zsh/zcompdump` and its `.zwc` | `compinit` in `completion.zsh` | the number of completion files on fpath changes, or the zsh version does. A file edited or swapped in place, with the count unchanged, is not picked up: delete the dump. The `.zwc` is recompiled when it is missing or not newer than the dump |
 | `~/.config/zsh/vendors/*.zsh` (carapace, zoxide, atuin, k9s) and the Nushell autoload files | `dotfiles-refresh-shell-assets <tool>` | the tool's mise `postinstall` hook runs. Each write is atomic and validated, and a failed write keeps the last good file |
-| `$XDG_CACHE_HOME/zsh/git-version-output` | `plugins.zsh` | older than a day |
 | `$XDG_CACHE_HOME/zsh/compcache` | compsys `use-cache` | per completer |
 | AWS SSO expiry (`_aws_sso_expiry`, in memory) | precmd hook in `prompt.zsh` | the mtime of `$AWS_CONFIG_FILE` or the profile's token file changes |
 | p10k instant prompt | Powerlevel10k | managed by p10k |
