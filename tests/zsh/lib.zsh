@@ -85,6 +85,9 @@ sb_render() {
   # .zshenv puts ~/.local/share/mise/shims on PATH; point it at the host shims.
   mkdir -p $SB_HOME/.local/share/mise
   ln -s $HOST_MISE_DATA/shims $SB_HOME/.local/share/mise/shims
+  # mise itself may live in the host ~/.local/bin, which is not on SB_BASE_PATH.
+  [[ -n ${commands[mise]-} && ! -e $SB_HOME/.local/bin/mise ]] &&
+    mkdir -p $SB_HOME/.local/bin && ln -s ${commands[mise]} $SB_HOME/.local/bin/mise
   # zshexit, not trap EXIT: a trap set inside a function fires when the function returns.
   zshexit_functions+=(sb_cleanup)
 }
@@ -100,8 +103,9 @@ sb_cmd() {
     TMPDIR=${TMPDIR:-/tmp} PATH=$SB_BASE_PATH MISE_DATA_DIR=$HOST_MISE_DATA $extra "$@")
 }
 
-# sb_env [VAR=value]... -- CMD... — clean environment, sandbox HOME.
-sb_env() { local -a reply; sb_cmd "$@"; $reply }
+# sb_env [VAR=value]... -- CMD... — clean environment, sandbox HOME, run from it: a cwd
+# under the host HOME would let mise read the host config as an untrusted project config.
+sb_env() { local -a reply; sb_cmd "$@"; ( cd $SB_HOME && $reply ) }
 
 # sb_zsh [VAR=value]... -- zsh-args
 sb_zsh() {
