@@ -2,7 +2,8 @@
 # Completion in the sandbox, with vendors generated. Usage: zsh tests/zsh/completion.test.zsh [case...]
 #   compinit  — AC-13: one compinit per start, security check kept, dump compiled and warm,
 #               rebuilt when the fpath file set changes
-#   ownership — AC-14: native vs carapace owners, no bridges, fzf-tab on Tab
+#   ownership — AC-14: native, mise-stub and carapace owners with mise activated, no
+#               bridges, fzf-tab on Tab
 source ${0:A:h}/lib.zsh
 sb_render >/dev/null
 sb_vendors || { fail "sb_vendors"; t_done }
@@ -38,10 +39,14 @@ case_compinit() {
 
 case_ownership() {
   local out
+  # After the first precmd, as in real use: mise registers its stubs from hook-env.
   out=$(sb_zsh -- -i -c '
+    (( $+functions[_mise_hook_precmd] )) && _mise_hook_precmd
+    stub() { [[ $functions[$_comps[$1]] == *"mise completion zsh --tool"* ]] && print mise || print -r -- $_comps[$1] }
     print -r -- "git=$_comps[git]"
     print -r -- "docker=$_comps[docker]"
-    print -r -- "kubectl=$_comps[kubectl]"
+    print -r -- "kubectl=$(stub kubectl)"
+    print -r -- "helm=$(stub helm)"
     print -r -- "terraform=$_comps[terraform]"
     print -r -- "bridges=${CARAPACE_BRIDGES-unset}"
     print -r -- "tab=${$(bindkey "^I")#* }"
@@ -52,7 +57,8 @@ case_ownership() {
   for l in ${(f)out}; do got[${l%%=*}]=${l#*=}; done
   assert_match "git completion is native" "_git" "${got[git]-}"
   assert_match "docker completion is native" "_docker" "${got[docker]-}"
-  assert_eq "kubectl completion is carapace" _carapace_completer "${got[kubectl]-}"
+  assert_eq "kubectl completion is a mise stub" mise "${got[kubectl]-}"
+  assert_eq "helm completion is a mise stub" mise "${got[helm]-}"
   assert_eq "terraform completion is carapace" _carapace_completer "${got[terraform]-}"
   assert_eq "CARAPACE_BRIDGES is unset" unset "${got[bridges]-}"
   assert_eq "Tab is fzf-tab-complete" fzf-tab-complete "${got[tab]-}"

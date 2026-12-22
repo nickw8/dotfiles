@@ -52,11 +52,15 @@ case_history() {
     ok "PTY command persists in HISTFILE"
   else fail "PTY command persists in HISTFILE"; fi
 
-  # Mock atuin first on PATH (~/bin). The probe run forces the atuin strategy, proving the
-  # count can see per-keystroke searches; the real config must log none.
+  # Mock atuin first on PATH (~/bin) in both runs, re-prepended by a precmd hook that runs
+  # after mise's, since every mise hook-env puts its tool dirs back in front. The probe run
+  # forces the atuin strategy, proving the count can see per-keystroke searches; the real
+  # config must log none.
   local log=$SB/atuin.log keys='git status --short .' n
   mkdir -p $SB_HOME/bin
   ln -sf $MOCK_BIN/_mock $SB_HOME/bin/atuin
+  print -r -- '_zz_mock_first() { path=($HOME/bin $path) }; precmd_functions+=(_zz_mock_first)' \
+    >> $SB_HOME/.config/zsh/keys.zsh
   print -r -- 'ZSH_AUTOSUGGEST_STRATEGY=(atuin)' >> $SB_HOME/.config/zsh/keys.zsh
   sb_cmd MOCK_LOG=$log -- zsh -i
   PTY_DELAY=0.05 pty_run $'\x15'$keys$'\x15exit' $reply >/dev/null 2>&1

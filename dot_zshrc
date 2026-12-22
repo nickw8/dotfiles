@@ -30,8 +30,10 @@ source $zsh_config/guards/tools.zsh
 source $zsh_config/functions.zsh
 source $zsh_config/completion.zsh
 
-# mise after compinit: its first hook-env runs `compinit -i` when compsys is not loaded.
-[[ -r $zsh_vendors/mise.zsh ]] && source $zsh_vendors/mise.zsh
+# mise, activated at runtime (a generated snapshot captures the generating shell's env).
+# After compinit and carapace: activate runs hook-env at once, whose `compinit -i` is then
+# a no-op and whose per-tool compdef stubs take over from carapace (spec D-7, D-9).
+(( $+commands[mise] )) && eval "$(mise activate zsh)"
 
 # fzf-tab, zoxide, atuin, Oh My Zsh files, then highlighting and autosuggestions.
 source $zsh_config/plugins.zsh

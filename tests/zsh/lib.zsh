@@ -21,6 +21,11 @@ typeset -gi T_FAILS=0 T_PASSES=0
 # Baseline PATH the sandbox starts from: system dirs plus Homebrew, as a fresh login has.
 typeset -g SB_BASE_PATH=/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin
 
+# The sandbox activates mise as real use does, against the host's installed tools
+# (MISE_DATA_DIR) so nothing is downloaded. hook-env only reads it; config, state and
+# cache stay in the sandbox HOME.
+typeset -g HOST_MISE_DATA=${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}
+
 ok()   { (( ++T_PASSES )); print -r -- "ok   - $1"; }
 fail() { (( ++T_FAILS ));  print -r -- "FAIL - $1${2:+: $2}"; }
 
@@ -57,6 +62,9 @@ sb_render() {
     > $SB/chezmoi.toml
   chezmoi apply --source $src --destination $SB_HOME --config $SB/chezmoi.toml \
     --persistent-state $SB/state.boltdb --exclude scripts --no-tty --force
+  # .zshenv puts ~/.local/share/mise/shims on PATH; point it at the host shims.
+  mkdir -p $SB_HOME/.local/share/mise
+  ln -s $HOST_MISE_DATA/shims $SB_HOME/.local/share/mise/shims
   # zshexit, not trap EXIT: a trap set inside a function fires when the function returns.
   zshexit_functions+=(sb_cleanup)
 }
@@ -69,7 +77,7 @@ sb_cmd() {
   while (( $# )) && [[ $1 != -- ]]; do extra+=$1; shift; done
   shift
   reply=(env -i HOME=$SB_HOME USER=${USER:-test} LOGNAME=${USER:-test} TERM=xterm-256color
-    TMPDIR=${TMPDIR:-/tmp} PATH=$SB_BASE_PATH $extra "$@")
+    TMPDIR=${TMPDIR:-/tmp} PATH=$SB_BASE_PATH MISE_DATA_DIR=$HOST_MISE_DATA $extra "$@")
 }
 
 # sb_env [VAR=value]... -- CMD... — clean environment, sandbox HOME.

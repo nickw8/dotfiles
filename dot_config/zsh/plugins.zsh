@@ -28,4 +28,6 @@ source $zsh_plugins/ohmyzsh/plugins/sudo/sudo.plugin.zsh
 # Highlighting, then autosuggestions: both wrap widgets, autosuggestions must wrap last.
 source $zsh_plugins/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh
 ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=50
+# Bind widgets once, not on every precmd; keys.zsh binds after this file (spec D-8).
+ZSH_AUTOSUGGEST_MANUAL_REBIND=1
 source $zsh_plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
