@@ -31,11 +31,10 @@ sourcing:
 10. `dot_config/zsh/keys.zsh`: every key binding.
 11. `dot_config/zsh/prompt.zsh`: the AWS SSO expiry hook, the p10k theme and `~/.p10k.zsh`.
 
-This differs from the numbered list in spec D-4 in one place: compinit runs before
-`mise activate`, not after it. `mise activate` runs hook-env straight away, and hook-env
-calls `compinit -i`. With compsys already loaded, that call does nothing. If mise came
-first, its call would build the dump and our compinit would then run a second time.
-That double run is the bug the migration fixed (D-4's own rationale).
+compinit runs before `mise activate` on purpose. `mise activate` runs hook-env straight
+away, and hook-env calls `compinit -i`. With compsys already loaded, that call does
+nothing. If mise came first, its call would build the dump and our compinit would then
+run a second time, which is the double run the migration removed.
 
 ## Plugin and integration ownership
 
@@ -105,7 +104,7 @@ sudo bind when they load.
 |---|---|---|
 | plugin dirs under `$XDG_DATA_HOME/zsh/plugins` | `chezmoi apply` (`.chezmoiexternal.toml`) | a pin's URL changes |
 | `.zwc` beside each plugin and config file | `.chezmoiscripts/run_onchange_after_20-zsh-zcompile.sh.tmpl` at apply time | a pin or a zsh source changes the hash in the script. Between applies, zsh skips a `.zwc` that is older than its source, so a hand edit takes effect |
-| `$XDG_CACHE_HOME/zsh/zcompdump` and its `.zwc` | `compinit` in `completion.zsh` | the set of fpath files changes. The `.zwc` is recompiled when it is older than the dump |
+| `$XDG_CACHE_HOME/zsh/zcompdump` and its `.zwc` | `compinit` in `completion.zsh` | the number of completion files on fpath changes, or the zsh version does. A file edited or swapped in place, with the count unchanged, is not picked up: delete the dump. The `.zwc` is recompiled when it is missing or not newer than the dump |
 | `~/.config/zsh/vendors/*.zsh` (carapace, zoxide, atuin, k9s) and the Nushell autoload files | `dotfiles-refresh-shell-assets <tool>` | the tool's mise `postinstall` hook runs. Each write is atomic and validated, and a failed write keeps the last good file |
 | `$XDG_CACHE_HOME/zsh/git-version-output` | `plugins.zsh` | older than a day |
 | `$XDG_CACHE_HOME/zsh/compcache` | compsys `use-cache` | per completer |

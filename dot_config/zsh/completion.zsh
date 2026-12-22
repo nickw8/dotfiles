@@ -29,7 +29,8 @@ zstyle ':completion:*:*:*:users' ignored-patterns \
 zstyle '*' single-ignored show
 
 # compinit once, with its security check (no -C/-u). It rebuilds the dump itself when
-# the fpath file set changes; the compiled dump follows, and `source` prefers the .zwc.
+# the number of fpath completion files or the zsh version changes; the compiled dump
+# follows, and `source` prefers the .zwc.
 () {
   local dump=${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zcompdump
   [[ -d $dump:h ]] || mkdir -p $dump:h
