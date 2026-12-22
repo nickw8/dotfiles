@@ -45,5 +45,5 @@ case_no-fetch() {
   rm -f $SB_HOME/bin/{git,curl,wget}
 }
 
-for c in ${@:-guards}; do case_$c; done
+t_run ${@:-guards}
 t_done

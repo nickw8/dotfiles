@@ -4,8 +4,11 @@
 # real HOME: the real one has live history, atuin and credentials (spec D-2, D-14).
 #
 #   sb_render              render the source into $SB_HOME (scripts never run)
-#   sb_zsh [VAR=v]... -- ARGS   run zsh in the sandbox with a clean environment
-#   ok / fail / assert_eq / assert_match / t_done   plain assertions; t_done exits
+#   sb_env [VAR=v]... -- CMD    run CMD in the sandbox with a clean environment
+#   sb_zsh [VAR=v]... -- ARGS   sb_env ... -- zsh ARGS
+#   sb_vendors             generate the tool integrations from the host binaries
+#   ok / fail / assert_eq / assert_match   plain assertions
+#   t_run CASE... / t_done                 run case_<name>s; t_done exits
 
 setopt no_unset pipe_fail extended_glob
 
@@ -27,7 +30,16 @@ assert_match() {  # name pattern actual
   if [[ $3 == ${~2} ]]; then ok "$1"; else fail "$1" "[$3] does not match [$2]"; fi
 }
 
+# t_run CASE... — runs case_<name> for each; an unknown name fails instead of passing.
+t_run() {
+  local c
+  for c; do
+    if (( $+functions[case_$c] )); then case_$c; else fail "unknown case [$c]"; fi
+  done
+}
+
 t_done() {
+  (( T_PASSES + T_FAILS )) || fail "no assertion ran"
   print -r -- "# $T_PASSES passed, $T_FAILS failed"
   (( T_FAILS == 0 ))
   exit $?
@@ -49,13 +61,41 @@ sb_render() {
 }
 sb_cleanup() { [[ -n ${SB-} ]] && rm -rf -- $SB }
 
-# sb_zsh [VAR=value]... -- zsh-args — clean environment, sandbox HOME.
-sb_zsh() {
+# sb_env [VAR=value]... -- CMD... — clean environment, sandbox HOME.
+sb_env() {
   local -a extra
   while (( $# )) && [[ $1 != -- ]]; do extra+=$1; shift; done
   shift
   env -i HOME=$SB_HOME USER=${USER:-test} LOGNAME=${USER:-test} TERM=xterm-256color \
-    TMPDIR=${TMPDIR:-/tmp} PATH=$SB_BASE_PATH $extra zsh "$@"
+    TMPDIR=${TMPDIR:-/tmp} PATH=$SB_BASE_PATH $extra "$@"
+}
+
+# sb_zsh [VAR=value]... -- zsh-args
+sb_zsh() {
+  local -a extra
+  while (( $# )) && [[ $1 != -- ]]; do extra+=$1; shift; done
+  shift
+  sb_env $extra -- zsh "$@"
+}
+
+# sb_vendors — the sandbox has no tool integrations until this runs: it generates
+# carapace, atuin, zoxide and k9s through the deployed dotfiles-refresh-shell-assets, and
+# _mise, from the host binaries (`mise which`). A missing tool fails loudly.
+sb_vendors() {
+  local t bin
+  local -a dirs
+  for t in carapace atuin zoxide k9s; do
+    bin=$(mise which $t 2>/dev/null)
+    [[ -x $bin ]] || { print -ru2 -- "sb_vendors: $t not installed (mise which $t)"; return 1 }
+    dirs+=${bin:h}
+  done
+  for t in carapace atuin zoxide k9s; do
+    sb_env PATH=${(j.:.)dirs}:$SB_BASE_PATH -- \
+      sh $SB_HOME/.local/bin/dotfiles-refresh-shell-assets $t \
+      || { print -ru2 -- "sb_vendors: refresh $t failed"; return 1 }
+  done
+  mise completion zsh >| $SB_HOME/.local/share/zsh/site-functions/_mise \
+    || { print -ru2 -- "sb_vendors: mise completion zsh failed"; return 1 }
 }
 
 # The zsh files the source deploys, relative to the sandbox HOME.

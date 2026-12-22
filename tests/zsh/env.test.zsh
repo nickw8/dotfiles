@@ -28,5 +28,5 @@ case_env() {
   assert_eq "login shell sources OrbStack init" sourced "$out"
 }
 
-for c in ${@:-env}; do case_$c; done
+t_run ${@:-env}
 t_done

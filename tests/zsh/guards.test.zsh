@@ -130,5 +130,5 @@ case_isolation
 typeset -a cases=(${@:#--assert-isolation})
 cases=(${cases/#--reach/reach})
 if (( ! $# )); then cases=(reach kubectl-context kubectl-dry-run terraform liquibase unknown-target); fi
-for c in $cases; do case_$c; done
+t_run $cases
 t_done
