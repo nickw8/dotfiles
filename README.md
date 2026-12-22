@@ -20,11 +20,14 @@ On a new machine:
 sh -c "$(curl -fsLS get.chezmoi.io)"
 
 # 2. Initialize dotfiles
-chezmoi init git@github.com:nickw8/dotfiles.git
+chezmoi init git@github.com:nickw8/dotfiles.git   # prompts once for the eq-recovery AWS SSO URL and account IDs
 
 # 3. Apply dotfiles and setup scripts
 chezmoi apply
 ```
+
+Those values go only into the local `~/.config/chezmoi/chezmoi.toml` (from
+`.chezmoi.toml.tmpl`), and from there into `~/.config/aws/config`. They are never committed.
 
 ## 🏗 Directory structure
 
