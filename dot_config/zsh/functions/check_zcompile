@@ -1,0 +1,6 @@
+# Compile FILE to FILE.zwc when the .zwc is missing or older.
+check_zcompile() {
+  local file=$1
+  local zwc="${file}.zwc"
+  [[ -f $file && (! -e $zwc || $file -nt $zwc) ]] && zcompile -- "$file"
+}

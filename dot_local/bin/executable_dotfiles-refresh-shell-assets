@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-refresh_shell_assets="${XDG_CONFIG_HOME:-$HOME/.config}/zsh/user/dotfiles-refresh-shell-assets.zsh"
+refresh_shell_assets="${XDG_CONFIG_HOME:-$HOME/.config}/zsh/functions/dotfiles_refresh_shell_assets"
 
 if [ ! -f "$refresh_shell_assets" ]; then
   printf '%s\n' "dotfiles-refresh-shell-assets: missing $refresh_shell_assets" >&2

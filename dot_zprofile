@@ -1,50 +1,11 @@
 # ====================================
 # 🌟 Login Shell Configuration
 # ====================================
+# Environment lives in .zshenv so every shell gets it. Only login-only work stays here.
 
-# Purpose: This file is sourced for login shells
-# Use: It is commonly used to set environment variables and other configurations that should only be set once at the start of a login session.
-# Example: Setting the PATH variable, initializing environment settings, and running commands that should only be executed once per login.
-
-# ---- Editors -----
-export EDITOR=nvim
-
-# ---- Zsh-Vim-Mode Cursor Configuration -----
-setopt PROMPT_SUBST
-export KEYTIMEOUT=1
-# MODE_CURSOR_VICMD="green block";              MODE_CURSOR_VIINS="#20d08a blinking bar"
-# MODE_INDICATOR_REPLACE='%F{9}%F{1}REPLACE%f'; MODE_INDICATOR_VISUAL='%F{12}%F{4}VISUAL%f'
-# MODE_INDICATOR_VIINS='%F{15}%F{8}INSERT%f';   MODE_INDICATOR_VICMD='%F{10}%F{2}NORMAL%f'
-# MODE_INDICATOR_VLINE='%F{12}%F{4}V-LINE%f';   MODE_CURSOR_SEARCH="#ff00ff blinking underline"
-# export VISUAL=vi
-RPS1='${MODE_INDICATOR_PROMPT} ${vcs_info_msg_0_}'
-
-# ---- Paths -----
-# Ensure path arrays do not contain duplicates.
-# This might be a macOS specific thing.
-typeset -gU cdpath fpath mailpath path
-
-path=(
-  $HOME/{,s}bin(N)
-  $HOME/.local/bin(N)
-  /opt/{homebrew,local}/{,s}bin(N)
-  /usr/local/{,s}bin(N)
-  $path
-)
-
-# ---- Less -----
-# Set the default Less options.
-if [[ -z "$LESS" ]]; then
-  export LESS='-g -i -M -R -S -w -z-4'
-fi
-if [[ -z "$PAGER" ]]; then
-    export PAGER='less'
-fi
-
-# ----- Bat (better cat) -----
-export BAT_THEME="Visual Studio Dark+"
-export MANPAGER="sh -c 'col -bx | bat -l man -p'"
-
+# macOS /etc/zprofile runs path_helper, which moves the system dirs ahead of ours;
+# put .zshenv's order back.
+path=($zshenv_path_prefix $path)
 
 # Added by OrbStack: command-line tools and integration
 # This won't be added again if you remove it.

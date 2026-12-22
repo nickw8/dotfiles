@@ -1,4 +1,6 @@
-# Get the current AWS SSO expiration time. Used by p10k to display the AWS SSO expiration time in the prompt.
+# Powerlevel10k theme and its config (last step of dot_zshrc).
+
+# Remaining AWS SSO session time, for POWERLEVEL9K_AWS_CONTENT_EXPANSION in ~/.p10k.zsh.
 aws_sso_expiry() {
     local cache_dir="$HOME/.aws/cli/cache"
     local latest_file
@@ -58,21 +60,5 @@ aws_sso_expiry() {
     fi
 }
 
-# Update zinit and plugins
-update_zinit() {
-    zinit self-update
-    zinit update --parallel 40
-}
-
-# Remove full terraform state
-remove_tf_state () {
-  terraform state list | while IFS= read -r item; do
-    terraform state rm "$item"
-  done
-}
-
-check_zcompile() {
-  local file=$1
-  local zwc="${file}.zwc"
-  [[ -f $file && (! -e $zwc || $file -nt $zwc) ]] && zcompile -- "$file"
-}
+source $zsh_plugins/powerlevel10k/powerlevel10k.zsh-theme
+[[ -r ~/.p10k.zsh ]] && source ~/.p10k.zsh

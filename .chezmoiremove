@@ -1,2 +1,2 @@
-# Moved to .config/zsh/guards/ (zsh-performance-architecture task 2)
-.config/zsh/user/prod-guard-*.zsh
+# Superseded zsh layout: modules moved to .config/zsh/, guards to .config/zsh/guards/.
+.config/zsh/user

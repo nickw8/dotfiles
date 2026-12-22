@@ -11,7 +11,7 @@ typeset -ga G_ENV
 typeset -g GUARD_SRC="source $SB_HOME/.config/zsh/guards/config.zsh
 source $SB_HOME/.config/zsh/guards/core.zsh
 source $SB_HOME/.config/zsh/guards/tools.zsh
-source $SB_HOME/.config/zsh/user/aliases.zsh"
+source $SB_HOME/.config/zsh/aliases.zsh"
 
 # g ANSWER CODE — run CODE with the deployed guards and aliases, on a PTY that types
 # ANSWER, with only mocks on PATH. Sets OUT (terminal) and leaves stderr in $ERRF.

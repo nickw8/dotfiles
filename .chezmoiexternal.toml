@@ -1,0 +1,48 @@
+# zsh plugins, pinned by commit (spec D-3). `chezmoi apply` installs them; .zshrc sources
+# them directly. Nothing fetches at shell startup.
+#
+# Bump: replace a SHA with a newer commit from the plugin's default branch, then
+# `chezmoi apply`. Each pin is one URL; chezmoi re-downloads only when the URL changes.
+
+[".local/share/zsh/plugins/powerlevel10k"]
+type = "archive"
+url = "https://github.com/romkatv/powerlevel10k/archive/9253fb1c5034410c43a0c681ff8294181c54016c.tar.gz"
+exact = true
+stripComponents = 1
+
+[".local/share/zsh/plugins/fzf-tab"]
+type = "archive"
+url = "https://github.com/Aloxaf/fzf-tab/archive/24105b15714bfec37989ed5c5b6e60f572253019.tar.gz"
+exact = true
+stripComponents = 1
+
+[".local/share/zsh/plugins/fast-syntax-highlighting"]
+type = "archive"
+url = "https://github.com/zdharma-continuum/fast-syntax-highlighting/archive/3d574ccf48804b10dca52625df13da5edae7f553.tar.gz"
+exact = true
+stripComponents = 1
+
+[".local/share/zsh/plugins/zsh-autosuggestions"]
+type = "archive"
+url = "https://github.com/zsh-users/zsh-autosuggestions/archive/85919cd1ffa7d2d5412f6d3fe437ebdbeeec4fc5.tar.gz"
+exact = true
+stripComponents = 1
+
+# Only the Oh My Zsh files kept by D-10: the git lib and the git, sudo and
+# command-not-found plugins.
+[".local/share/zsh/plugins/ohmyzsh"]
+type = "archive"
+url = "https://github.com/ohmyzsh/ohmyzsh/archive/85eb471f60886ff4344dc7ede65b247640ccb287.tar.gz"
+exact = true
+stripComponents = 1
+include = [
+  "*/lib",
+  "*/lib/git.zsh",
+  "*/plugins",
+  "*/plugins/git",
+  "*/plugins/git/git.plugin.zsh",
+  "*/plugins/sudo",
+  "*/plugins/sudo/sudo.plugin.zsh",
+  "*/plugins/command-not-found",
+  "*/plugins/command-not-found/command-not-found.plugin.zsh",
+]
