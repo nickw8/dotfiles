@@ -52,6 +52,25 @@ t_done() {
   exit $?
 }
 
+# sb_config FILE — a chezmoi config with dummy values for every key the templates read,
+# never real secrets. It carries both the Atlassian keys and the eq-recovery keys
+# (chore/dotfiles-sync), so the sandbox renders whichever branch merges first.
+sb_config() {
+  print -r -- '[data]
+atlassianEmail = "sandbox@example.invalid"
+atlassianApiToken = "sandbox"
+awsRecoveryStartUrl = "https://sandbox.invalid/start"
+awsRecoveryMgmtAccountId = "000000000000"
+awsRecoveryVaultAccountId = "000000000000"' >| $1
+}
+
+# sb_copy_source DEST — a scratch copy of this source: tracked and untracked files, not
+# ignored ones.
+sb_copy_source() {
+  mkdir -p $1 &&
+    git -C $REPO ls-files -coz --exclude-standard | (cd $REPO && xargs -0 tar cf -) | tar xf - -C $1
+}
+
 # sb_render [SOURCE_DIR] — sets SB (scratch root) and SB_HOME. Scripts are excluded so the
 # run_before_ check never recurses, and the config carries dummy data, not real secrets.
 sb_render() {
@@ -59,10 +78,10 @@ sb_render() {
   SB=$(mktemp -d "${TMPDIR:-/tmp}/zsh-sb.XXXXXX")
   SB_HOME=$SB/home
   mkdir -p $SB_HOME
-  print -r -- $'[data]\natlassianEmail = "sandbox@example.invalid"\natlassianApiToken = "sandbox"' \
-    > $SB/chezmoi.toml
+  sb_config $SB/chezmoi.toml
+  # A failed render must fail the caller: otherwise check.zsh parses no files and passes.
   chezmoi apply --source $src --destination $SB_HOME --config $SB/chezmoi.toml \
-    --persistent-state $SB/state.boltdb --exclude scripts --no-tty --force
+    --persistent-state $SB/state.boltdb --exclude scripts --no-tty --force || return 1
   # .zshenv puts ~/.local/share/mise/shims on PATH; point it at the host shims.
   mkdir -p $SB_HOME/.local/share/mise
   ln -s $HOST_MISE_DATA/shims $SB_HOME/.local/share/mise/shims

@@ -79,8 +79,7 @@ case_zcompile() {
 
   # The rendered hash follows a pin and a config source.
   local base=$(zc_hash $REPO) copy=$SB/src
-  mkdir -p $copy
-  git -C $REPO ls-files -coz --exclude-standard | (cd $REPO && xargs -0 tar cf -) | tar xf - -C $copy
+  sb_copy_source $copy
   [[ $base == [0-9a-f](#c64) ]] && ok "rendered hash present" || fail "rendered hash present" "[$base]"
   sed -i.bak 's/9253fb1c5034410c43a0c681ff8294181c54016c/0000000000000000000000000000000000000000/' \
     $copy/.chezmoiexternal.toml

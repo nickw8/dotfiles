@@ -5,16 +5,11 @@
 source ${0:A:h}/lib.zsh
 
 SB=$(mktemp -d "${TMPDIR:-/tmp}/zsh-rb.XXXXXX"); zshexit_functions+=(sb_cleanup)
-print -r -- $'[data]\natlassianEmail = "sandbox@example.invalid"\natlassianApiToken = "sandbox"' \
-  > $SB/chezmoi.toml
+sb_config $SB/chezmoi.toml
 
-# copy_source NAME — a scratch copy of this source (tracked + untracked, not ignored),
-# minus run_once_ scripts, which install software into the real HOME.
-copy_source() {
-  mkdir -p $SB/$1
-  git -C $REPO ls-files -coz --exclude-standard | (cd $REPO && xargs -0 tar cf -) | tar xf - -C $SB/$1
-  rm -f $SB/$1/run_once_*
-}
+# copy_source NAME — sb_copy_source minus run_once_ scripts, which install software into
+# the real HOME.
+copy_source() { sb_copy_source $SB/$1 && rm -f $SB/$1/run_once_* }
 apply_to() {  # source dest
   mkdir -p $2; print -r -- '# original' > $2/.zshrc
   chezmoi apply --source $1 --destination $2 --config $SB/chezmoi.toml \
@@ -33,5 +28,18 @@ if (( rc != 0 )); then ok "broken source: apply exits non-zero ($rc)"
 else fail "broken source: apply exits non-zero" "exit 0"; fi
 assert_match "abort comes from the zsh check" "*zsh-check:*" "$(<$SB/dest-bad.log)"
 assert_eq "broken source: target .zshrc unchanged" "# original" "$(<$SB/dest-bad/.zshrc)"
+
+# A render that fails only inside the check's sandbox (its destination is zsh-sb.*) must
+# abort the apply too; otherwise the check parses no files and passes.
+copy_source norender
+print -r -- '{{ if contains "zsh-sb." .chezmoi.destDir }}{{ fail "sandbox render" }}{{ end }}' \
+  > $SB/norender/dot_render-probe.tmpl
+apply_to $SB/norender $SB/dest-norender; rc=$?
+if (( rc != 0 )); then ok "sandbox render failure: apply exits non-zero ($rc)"
+else fail "sandbox render failure: apply exits non-zero" "exit 0"; fi
+assert_match "abort names the failed render" "*zsh-check: rendering the source failed*" \
+  "$(<$SB/dest-norender.log)"
+assert_eq "sandbox render failure: target .zshrc unchanged" "# original" \
+  "$(<$SB/dest-norender/.zshrc)"
 
 t_done
