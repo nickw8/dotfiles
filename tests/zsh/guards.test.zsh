@@ -80,6 +80,12 @@ case_kubectl-context() {
   G_ENV=(MOCK_KUBE_CONTEXT=prod)
   expect_run "explicit --context dev wins over a prod current context" \
     'kubectl apply -f x --context dev' 'kubectl apply -f x --context dev'
+  g no 'kubectl --kubeconfig k.yaml delete pod y'
+  assert_eq "--kubeconfig is passed to the current-context read" 1 \
+    "$(n_calls 'kubectl --kubeconfig k.yaml config current-context')"
+  G_ENV=(MOCK_KUBE_CONTEXT=dev)
+  expect_run "--context after -- is an argument, not the target" \
+    'kubectl create job j --image=x -- sh --context prod' 'kubectl create job j --image=x -- sh --context prod'
 }
 
 case_kubectl-dry-run() {
@@ -112,6 +118,8 @@ case_liquibase() {
     'liquibase --changelog-file x.xml --url jdbc:postgresql://prod-db/app update' 'liquibase update'
   expect_run "status on prod does not prompt" 'liquibase status --url jdbc:postgresql://prod-db/app' \
     'liquibase status --url jdbc:postgresql://prod-db/app'
+  expect_prompt "--contexts names the target" no 'liquibase --contexts prod update' prod
+  expect_prompt "--context-filter= names the target" no 'liquibase --context-filter=prod update' prod
 }
 
 case_unknown-target() {
