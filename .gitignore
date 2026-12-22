@@ -1,3 +1,27 @@
 # Serena index/cache accidentally created in the source dir — not dotfiles.
 # chezmoi already ignores source-root dotdirs; this keeps git from committing it.
-.serena/
+
+### AI agent files (data-hub managed)
+# Local-only / machine-specific files (settings.local.json, *.local.json, secrets)
+.claude/settings.local.json
+**/*local*
+
+# Claude runtime locks (regenerated locally)
+.claude/*.lock
+
+# Private per-engineer task docs (spec/plan/review)
+.tasks/
+.claude/tasks/
+
+# Claude worktrees (nested checkouts, not content)
+.claude/worktrees/
+
+# Scratch output (never shared)
+**/.scratch*
+**/scratch*
+
+# Serena cache (regenerated locally)
+.serena/cache/
+
+# Logs
+*.log

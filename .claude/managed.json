@@ -1,0 +1,96 @@
+{
+  "artifacts": {
+    "docs/architecture/change-impact.md": {
+      "class": "scaffolded",
+      "installed": "2026-12-22",
+      "template": "doc-change-impact",
+      "version": 2
+    },
+    "docs/architecture/debt.md": {
+      "class": "scaffolded",
+      "installed": "2026-12-22",
+      "template": "doc-debt",
+      "version": 1
+    },
+    "docs/architecture/do-not-copy.md": {
+      "class": "scaffolded",
+      "installed": "2026-12-22",
+      "template": "doc-do-not-copy",
+      "version": 1
+    },
+    "docs/architecture/feedback-loop.md": {
+      "class": "scaffolded",
+      "installed": "2026-12-22",
+      "template": "doc-feedback-loop",
+      "version": 2
+    },
+    "docs/architecture/invariants.md": {
+      "class": "scaffolded",
+      "installed": "2026-12-22",
+      "template": "doc-invariants",
+      "version": 2
+    },
+    "docs/patterns/index.yml": {
+      "class": "scaffolded",
+      "installed": "2026-12-22",
+      "template": "doc-patterns-index",
+      "version": 2
+    },
+    "docs/plans/TEMPLATE.md": {
+      "class": "scaffolded",
+      "installed": "2026-12-22",
+      "template": "doc-exec-plan",
+      "version": 1
+    },
+    "scripts/check-arch-docs.sh": {
+      "class": "managed",
+      "installed": "2026-12-22",
+      "sha256": "a78b5b1fb6a807c3fd05a7b74a8b8b43ea23f4f79ae844b235ba4ffaf89808b2",
+      "template": "check-arch-docs",
+      "version": 4
+    },
+    "scripts/check-managed.sh": {
+      "class": "managed",
+      "installed": "2026-12-22",
+      "sha256": "aafa5f51e4df7fb6872c7b77c81b348db8b3e74a8c5bca1e1bb95adaef5f6729",
+      "template": "check-managed",
+      "version": 4
+    },
+    "scripts/inventory.sh": {
+      "class": "managed",
+      "installed": "2026-12-22",
+      "sha256": "b8f9fbf96e1e349df6795587d407fb8b7f6f80a9f4339b98531c7c07f71c8d88",
+      "template": "inventory",
+      "version": 2
+    },
+    "scripts/lib/verify-core.sh": {
+      "class": "managed",
+      "installed": "2026-12-22",
+      "sha256": "cac1a4d6bb2d3b287d5cf452ea095a779fd681c014fac42550c6613bef17b36e",
+      "template": "verify-core",
+      "version": 2
+    },
+    "scripts/verify": {
+      "class": "scaffolded",
+      "installed": "2026-12-22",
+      "template": "verify",
+      "version": 1
+    },
+    "scripts/verify.d/10-docs.sh": {
+      "class": "managed",
+      "installed": "2026-12-22",
+      "sha256": "29cbdfaa6e36e7f9ba729882003773e1b7fb408daaa38cf24622ee49ffd2174d",
+      "template": "verify-stage-docs",
+      "version": 1
+    },
+    "scripts/verify.d/20-managed.sh": {
+      "class": "managed",
+      "installed": "2026-12-22",
+      "sha256": "3f77b4a826d3e3e3ca18e3cc1f8d954f05fe74e67fc98e5436744dc204016e21",
+      "template": "verify-stage-managed",
+      "version": 1
+    }
+  },
+  "generator": "claude-code-data-hub",
+  "schema": 1
+}

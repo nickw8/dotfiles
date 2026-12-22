@@ -20,3 +20,10 @@
 .zcompdump*
 **/*.DS_Store
 **/*.zwc
+
+# repo tooling from /project:init — not dotfiles
+docs/
+docs/**
+scripts/
+scripts/**
+AGENTS.md

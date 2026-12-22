@@ -1,0 +1,34 @@
+# Golden paths: concern -> the implementation to copy.
+#
+# SCAFFOLDED by claude-code-data-hub. The schema is ours; the rows are yours. Nothing
+# upstream rewrites this file.
+#
+# Every codebase has a best example of each kind of thing, and it is never the one a
+# newcomer finds first. This file names them, so "how do we do X here" has one answer
+# instead of one per directory.
+#
+# One row per concern:
+#
+#   - concern: <the kind of thing — a noun someone would search for>
+#     doc: <path to the write-up, or omit if the example speaks for itself>
+#     status: canonical | transitional | legacy
+#     example: <path to the file to copy>
+#     why: <optional — what makes this the one to copy>
+#     verify: <optional — the test that exercises it; the path must exist>
+#     limits: <optional — what the example does not show>
+#
+# why:/verify:/limits: are optional. A path in verify: existing is reference integrity only:
+# it says nothing about whether the example is still the right one — review and limits: do.
+#
+# Rules the checker enforces (scripts/check-arch-docs.sh, run by verify):
+#   * every doc: and example: path must exist
+#   * a canonical example may not also be named in the debt register — an example cannot
+#     be both the thing to copy and the thing to stop copying
+#
+# Add a row the first time you answer "which one should I look at?" in review. That
+# question is the signal; the row is the answer given once.
+
+# - concern: http-endpoint
+#   doc: docs/patterns/http-endpoint.md
+#   status: canonical
+#   example: src/api/routes/health.py

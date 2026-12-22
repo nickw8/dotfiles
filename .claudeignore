@@ -1,0 +1,40 @@
+# Build output
+dist/
+build/
+out/
+*.min.js
+*.map
+
+# Dependencies
+node_modules/
+.venv/
+venv/
+vendor/
+
+# Generated / caches
+coverage/
+.cache/
+__pycache__/
+*.pyc
+.tox/
+.mypy_cache/
+.pytest_cache/
+target/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Lock files (large, not useful for context)
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+uv.lock
+Pipfile.lock
+

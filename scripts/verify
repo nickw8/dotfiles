@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# scripts/verify — the one verification entry point for this repo. CI runs exactly this.
+#
+#   bash scripts/verify              # every stage
+#   bash scripts/verify docs         # stages whose name contains "docs"
+#   bash scripts/verify --fast       # skip stages marked `# stage: slow`
+#   bash scripts/verify --list       # what would run
+#
+# SCAFFOLDED — data-hub wrote this file once and it is yours now. Nothing upstream will
+# ever rewrite it, so local changes here are safe.
+#
+# Add a check as scripts/verify.d/NN-<name>.sh; the core discovers it by glob, in NN
+# order. There is deliberately no stage list to edit: a list is the thing that goes stale
+# when someone adds a suite and forgets it.
+set -uo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+
+# Pinned, never inherited. VERIFY_ROOT is how this entry point tells a STAGE which repo it
+# is checking; an entry point already knows where it lives. Honouring an inherited value
+# means a stage that shells out to another repo's verify gets pointed back at this one —
+# which is an infinite loop, not a bad result.
+export VERIFY_ROOT="$ROOT"
+
+. "$ROOT/scripts/lib/verify-core.sh"
+verify_main "$@"
