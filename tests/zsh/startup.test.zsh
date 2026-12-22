@@ -3,6 +3,8 @@
 #   guards           — AC-3: guard functions exist on the first command
 #   edit-propagation — AC-11: a config edit applies to the next shell, no cache refresh
 #   no-fetch         — AC-12: pinned plugins; a warm start runs no git/curl/wget/zcompile
+#   zcompile         — AC-25: apply-time zcompile covers every sourced file; its hash
+#                      follows pins and sources; AC-11 and AC-12 still hold
 source ${0:A:h}/lib.zsh
 sb_render >/dev/null
 
@@ -15,6 +17,9 @@ case_guards() {
 }
 
 case_edit-propagation() {
+  # zsh prefers a .zwc whose mtime is not older, in whole seconds: edit in a later second,
+  # as a hand edit after `chezmoi apply` is.
+  [[ -e $SB_HOME/.config/zsh/aliases.zsh.zwc ]] && sleep 1
   print -r -- 'alias zz_probe=true' >> $SB_HOME/.config/zsh/aliases.zsh
   assert_eq "aliases.zsh edit reaches the next shell" "zz_probe=true" \
     "$(sb_zsh -- -i -c 'alias zz_probe' 2>/dev/null)"
@@ -43,6 +48,56 @@ case_no-fetch() {
   hits=$(print -r -- $trace | grep -E '> (builtin )?zcompile( |$)')
   assert_eq "warm start runs no zcompile" "" "$hits"
   rm -f $SB_HOME/bin/{git,curl,wget}
+}
+
+ZC_TMPL=.chezmoiscripts/run_onchange_after_20-zsh-zcompile.sh.tmpl
+
+# zc_render SRC — the zcompile script as chezmoi renders it from source SRC.
+zc_render() {
+  chezmoi execute-template --source $1 --config $SB/chezmoi.toml --no-tty < $1/$ZC_TMPL
+}
+zc_hash() { zc_render $1 | sed -n 's/^# sources: //p' }
+
+case_zcompile() {
+  # AC-25: run the script as apply would, in the sandbox.
+  zc_render $REPO >| $SB/zcompile.zsh
+  assert_match "zcompile script runs" "zsh-zcompile: compiled *" \
+    "$(sb_env -- zsh $SB/zcompile.zsh 2>&1)"
+
+  # Every plugin file the modules source, every module, .zshrc and .p10k.zsh.
+  local plugins=$SB_HOME/.local/share/zsh/plugins f
+  local -a files=(${(f)"$(sed -n 's/.*source \$zsh_plugins\/\([^ ]*\).*/\1/p' \
+    $SB_HOME/.config/zsh/*.zsh)"})
+  files=($plugins/$^files $SB_HOME/.config/zsh/{,guards/}*.zsh $SB_HOME/{.zshrc,.p10k.zsh})
+  (( ${#files} > 12 )) && ok "found ${#files} sourced files" || fail "found sourced files" "${#files}"
+  # Re-apply, as the next `chezmoi apply` does: exact externals must keep their .zwc.
+  sb_reapply
+  local -a missing=()
+  for f in $files; do [[ $f.zwc -nt $f ]] || missing+=${f#$SB_HOME/}; done
+  assert_eq "each has a .zwc newer than its source, after a re-apply" "" "${missing[*]}"
+
+  # The rendered hash follows a pin and a config source.
+  local base=$(zc_hash $REPO) copy=$SB/src
+  mkdir -p $copy
+  git -C $REPO ls-files -coz --exclude-standard | (cd $REPO && xargs -0 tar cf -) | tar xf - -C $copy
+  [[ $base == [0-9a-f](#c64) ]] && ok "rendered hash present" || fail "rendered hash present" "[$base]"
+  sed -i.bak 's/9253fb1c5034410c43a0c681ff8294181c54016c/0000000000000000000000000000000000000000/' \
+    $copy/.chezmoiexternal.toml
+  local pinned=$(zc_hash $copy)
+  [[ $pinned != $base ]] && ok "a pin change changes the hash" || fail "a pin change changes the hash"
+  print -r -- '# edit' >> $copy/dot_config/zsh/keys.zsh
+  [[ $(zc_hash $copy) != $pinned ]] && ok "a module change changes the hash" \
+    || fail "a module change changes the hash"
+
+  # AC-11 and AC-12 still hold with the .zwc files in place.
+  case_no-fetch
+  case_edit-propagation
+}
+
+# sb_reapply — chezmoi apply into the existing sandbox again, as sb_render did.
+sb_reapply() {
+  chezmoi apply --source $REPO --destination $SB_HOME --config $SB/chezmoi.toml \
+    --persistent-state $SB/state.boltdb --exclude scripts --no-tty --force >/dev/null
 }
 
 t_run ${@:-guards}
