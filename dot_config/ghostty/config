@@ -1,4 +1,6 @@
-theme = GitHub-Dark-High-Contrast
+theme = GitHub Dark High Contrast
 background-opacity = 0.80
 background-blur = true
-
+window-save-state = always
+copy-on-select = clipboard
+clipboard-trim-trailing-spaces = true

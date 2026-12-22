@@ -27,3 +27,7 @@ docs/**
 scripts/
 scripts/**
 AGENTS.md
+
+# VS Code configs kept for reference; VS Code never reads them from ~
+keybindings.json
+settings.json
