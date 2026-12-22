@@ -3,6 +3,7 @@
 #   env  — AC-2: live-only environment (Ghostty terminfo, PATH, mise shims, OrbStack)
 #          survives the move into the chezmoi source
 #   mise — AC-18: mise is activated at runtime and keeps the inherited environment
+#   fresh-assets — AC-26: run_once_02 calls the deployed dotfiles-refresh-shell-assets
 source ${0:A:h}/lib.zsh
 sb_render
 
@@ -55,6 +56,17 @@ case_mise() {
   assert_eq "mise.toml [env] removed on leaving" unset "${got[out]-}"
   assert_match "zsh -c: jq resolves to a mise shim" "*/mise/shims/jq" \
     "$(sb_zsh -- -c 'whence -p jq')"
+}
+
+case_fresh-assets() {
+  # AC-26: a fresh machine's mise install step must reach the asset refresh.
+  local f=$SB/run_once_02.sh
+  chezmoi execute-template --source $REPO --config $SB/chezmoi.toml --no-tty \
+    < $REPO/run_once_02_install_mise.sh.tmpl >| $f
+  sh -n $f && ok "rendered run_once_02 passes sh -n" || fail "rendered run_once_02 passes sh -n"
+  assert_eq "run_once_02 has no zsh/user/ path" "" "$(grep -n 'zsh/user/' $f)"
+  assert_eq "run_once_02 invokes dotfiles-refresh-shell-assets mise" 1 \
+    "$(grep -c '^ *"$HOME/.local/bin/dotfiles-refresh-shell-assets" mise$' $f)"
 }
 
 t_run ${@:-env}
