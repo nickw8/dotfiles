@@ -71,8 +71,8 @@ export GPG_TTY=$TTY
 # >>> mise (managed by claude-code-data-hub setup-engineer) >>>
 # mise itself on PATH, so the activation below finds it.
 case ":$PATH:" in
-  *":/Users/nickweight/.local/bin:"*) ;;
-  *) export PATH="/Users/nickweight/.local/bin:$PATH" ;;
+  *":$HOME/.local/bin:"*) ;;
+  *) export PATH="$HOME/.local/bin:$PATH" ;;
 esac
 # mise shims on PATH so non-interactive shells (Claude Code, IDEs) pick up
 # newly `mise install`-ed tools after a `mise reshim` — no restart required.
