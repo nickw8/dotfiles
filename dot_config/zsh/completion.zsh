@@ -41,5 +41,5 @@ zstyle '*' single-ignored show
 
 # carapace registers its completers with compdef, so it needs compinit first. Its
 # excludes and bridges are fixed when vendors/carapace.zsh is generated
-# (functions/dotfiles_refresh_shell_assets), not here.
+# (dot_local/bin/executable_dotfiles-refresh-shell-assets), not here.
 [[ -r $zsh_vendors/carapace.zsh ]] && source $zsh_vendors/carapace.zsh

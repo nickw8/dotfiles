@@ -1,13 +1,83 @@
 #!/bin/sh
+# Regenerate a tool's zsh and Nushell init files (mise postinstall hooks).
 set -eu
 
-refresh_shell_assets="${XDG_CONFIG_HOME:-$HOME/.config}/zsh/functions/dotfiles_refresh_shell_assets"
+# _dotfiles_gen OUT CHECK [VAR=value]... CMD... — run CMD in a clean environment into a
+# temp file beside OUT, validate it (CHECK: zsh, or nu when nu is installed), then mv it
+# into place. Any failure keeps the last-good OUT and returns non-zero.
+_dotfiles_gen() {
+  _dg_out=$1 _dg_check=$2
+  shift 2
+  _dg_tmp="$_dg_out.tmp.$$"
+  if ! env -i HOME="$HOME" PATH="$PATH" XDG_CONFIG_HOME="$xdg_config_home" \
+      XDG_DATA_HOME="$xdg_data_home" "$@" >"$_dg_tmp"; then
+    rm -f "$_dg_tmp"
+    printf '%s\n' "dotfiles-refresh-shell-assets: generator failed for $_dg_out; kept last-good" >&2
+    return 1
+  fi
+  if [ ! -s "$_dg_tmp" ]; then
+    rm -f "$_dg_tmp"
+    printf '%s\n' "dotfiles-refresh-shell-assets: empty output for $_dg_out; kept last-good" >&2
+    return 1
+  fi
+  case "$_dg_check" in
+    zsh) _dg_ok() { zsh -n "$_dg_tmp"; } ;;
+    nu) _dg_ok() { ! command -v nu >/dev/null 2>&1 || nu --ide-check 10 "$_dg_tmp" >/dev/null; } ;;
+  esac
+  if ! _dg_ok; then
+    rm -f "$_dg_tmp"
+    printf '%s\n' "dotfiles-refresh-shell-assets: invalid $_dg_check output for $_dg_out; kept last-good" >&2
+    return 1
+  fi
+  mv -f "$_dg_tmp" "$_dg_out"
+}
 
-if [ ! -f "$refresh_shell_assets" ]; then
-  printf '%s\n' "dotfiles-refresh-shell-assets: missing $refresh_shell_assets" >&2
-  exit 1
-fi
+dotfiles_refresh_shell_assets() {
+  if [ "$#" -ne 1 ]; then
+    printf '%s\n' "usage: dotfiles_refresh_shell_assets <tool>" >&2
+    return 1
+  fi
 
-# shellcheck source=/dev/null
-. "$refresh_shell_assets"
+  tool=$1
+  xdg_config_home=${XDG_CONFIG_HOME:-$HOME/.config}
+  xdg_data_home=${XDG_DATA_HOME:-$HOME/.local/share}
+  nu_dir=$xdg_config_home/nushell/autoload
+  zsh_dir=$xdg_config_home/zsh/vendors
+  fn_dir=$xdg_data_home/zsh/site-functions
+
+  mkdir -p "$nu_dir" "$zsh_dir" "$fn_dir"
+
+  case "$tool" in
+    mise)
+      # zsh activates mise at runtime (.zshrc). mise.nu gets a minimal PATH so it carries
+      # no state from the shell that ran this (spec D-7).
+      _dotfiles_gen "$fn_dir/_mise" zsh mise completion zsh &&
+        _dotfiles_gen "$nu_dir/mise.nu" nu PATH=/usr/bin:/bin "$(command -v mise)" activate nu
+      ;;
+    k9s)
+      _dotfiles_gen "$fn_dir/_k9s" zsh k9s completion zsh
+      ;;
+    usage)
+      _dotfiles_gen "$fn_dir/_usage" zsh usage generate completion zsh usage --usage-cmd 'usage --usage-spec'
+      ;;
+    zoxide)
+      _dotfiles_gen "$zsh_dir/zoxide.zsh" zsh zoxide init zsh --cmd cd &&
+        _dotfiles_gen "$nu_dir/zoxide.nu" nu zoxide init nushell --cmd cd
+      ;;
+    atuin)
+      _dotfiles_gen "$zsh_dir/atuin.zsh" zsh atuin init zsh &&
+        _dotfiles_gen "$nu_dir/atuin.nu" nu atuin init nu
+      ;;
+    carapace)
+      # Native zsh completion wins for these; no bridges (spec D-9).
+      _dotfiles_gen "$zsh_dir/carapace.zsh" zsh CARAPACE_EXCLUDES=git,docker,brew,mise carapace _carapace zsh &&
+        _dotfiles_gen "$nu_dir/carapace.nu" nu carapace _carapace nushell
+      ;;
+    *)
+      printf '%s\n' "dotfiles-refresh-shell-assets: unsupported tool '$tool'" >&2
+      return 1
+      ;;
+  esac
+}
+
 dotfiles_refresh_shell_assets "$@"

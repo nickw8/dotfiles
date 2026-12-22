@@ -16,7 +16,7 @@ advice is not coupling.
 
 | …this | …then also | Enforced by |
 |---|---|---|
-| a generator line in `dot_config/zsh/functions/dotfiles_refresh_shell_assets` (zoxide, atuin, carapace, mise) | the Nushell autoload file it also writes (`~/.config/nushell/autoload/<tool>.nu`); Nushell sources every file there, so a dropped or renamed line silently drops the integration | `tests/zsh/assets.test.zsh nu` |
+| a generator line in `dot_local/bin/executable_dotfiles-refresh-shell-assets` (zoxide, atuin, carapace, mise) | the Nushell autoload file it also writes (`~/.config/nushell/autoload/<tool>.nu`); Nushell sources every file there, so a dropped or renamed line silently drops the integration | `tests/zsh/assets.test.zsh nu` |
 | the `# >>> mise (managed by claude-code-data-hub setup-engineer) >>>` block in `dot_zshenv` | nothing here: the setup-engineer in claude-code-data-hub rewrites everything between the markers. Keep the markers byte-identical, and put local changes outside them | `nothing here can see` |
 | a zsh file `.zshrc` sources, or a new one | `docs/architecture/zsh-startup.md` (sequence and matrices). A new file outside `dot_config/zsh/` or `guards/` also needs adding to the hash list in `.chezmoiscripts/run_onchange_after_20-zsh-zcompile.sh.tmpl` | `tests/zsh/docs.test.zsh`; the zcompile hash list: `review` |
 
