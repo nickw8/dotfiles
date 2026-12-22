@@ -1,31 +1,40 @@
 [tools]
 # AI & agents
+agy = "latest"
 claude = "latest"
 codex = "latest"
 "npm:@nickw8/bash-mcp" = "latest"
-"pipx:mempalace" = "latest"
-"pipx:serena-agent" = "latest"
+"pipx:graphifyy" = "latest"
+"pipx:serena-agent" = { version = "latest", uvx_args = "--python 3.13" }
+"github:SigNoz/signoz-mcp-server" = { version = "latest", os = ["macos", "linux"] }
 
 # Languages, runtimes & package managers
 cargo-binstall = "latest"
+dotnet = "10.0.403"
 go = "latest"
 node = "26"
 npm = "11"
-python = "3.13"
+python = "3.14"
 rust = "latest"
 uv = "latest"
 
 # Coding & dev tools
 bats = "latest"
+"npm:bats" = { version = "latest", os = ["windows"] }   # aqua ships no Windows bats; npm's runs under Git Bash
+"npm:cloc" = "2.11.0"
+"github:jgraph/drawio-desktop" = { version = "32.8.0", platforms = { macos-arm64 = { asset_pattern = "draw.io-arm64-*.zip", bin_path = "draw.io.app/Contents/MacOS" }, macos-x64 = { asset_pattern = "draw.io-x64-*.zip", bin_path = "draw.io.app/Contents/MacOS" }, windows-x64 = { asset_pattern = "draw.io-*-windows.zip" }, linux-x64 = { asset_pattern = "drawio-x86_64-*.AppImage" } } }
 helix = "latest"
 neovim = "latest"
 shellcheck = "latest"
-"github:mvdan/sh" = { version = "latest", exe = "shfmt" }
+shfmt = "latest"
+sonarqube-cli = "latest"
 "github:pingdotgg/t3code" = "latest"
 "pipx:tqdm" = "latest"
 
 # Git & version control
 delta = "latest"
+gh = "latest"
+glab = "latest"
 lazygit = "latest"
 "pipx:commitizen" = "latest"
 "pipx:pre-commit" = "latest"
@@ -34,21 +43,22 @@ lazygit = "latest"
 argocd = "latest"
 awscli = "latest"
 dive = "latest"
-gcloud = "latest"
+gcloud = "594.0.1"
 helm = "latest"
 helm-diff = "latest"
 istioctl = "latest"
 k9s = { version = "latest", postinstall = "dotfiles-refresh-shell-assets k9s" }
 kubectl = "latest"
 kustomize = "latest"
+terraform-docs = "0.25.1"
 "github:leg100/pug" = "latest"
 "go:github.com/kubernetes-sigs/ingress2gateway" = "latest"
 
 # CLI & shell utilities
 bat = "latest"
-btop = "latest"
+#btop = "latest"
 chezmoi = "latest"
-eza = "latest"
+"cargo:eza" = "latest"
 fd = "latest"
 fzf = "latest"
 jq = "latest"
@@ -60,11 +70,20 @@ yq = "latest"
 zoxide = { version = "latest", postinstall = "dotfiles-refresh-shell-assets zoxide" }
 "cargo:atuin" = { version = "latest", postinstall = "dotfiles-refresh-shell-assets atuin" }
 "cargo:fallow-cli" = "2.97.0"
-"github:carapace-sh/carapace-bin" = { version = "latest", exe = "carapace", postinstall = "dotfiles-refresh-shell-assets carapace" }
+"github:carapace-sh/carapace-bin" = { version = "latest", postinstall = "dotfiles-refresh-shell-assets carapace" }
 
 [settings]
 experimental = true
+self_update.auto = true
+minimum_release_age = "0s"
 
 [env]
-ATLASSIAN_EMAIL = '{{ .atlassianEmail }}'
-ATLASSIAN_API_TOKEN = '{{ .atlassianApiToken }}'
+# A default only: an AWS_REGION set by the caller wins (tests/zsh/env.test.zsh).
+AWS_REGION = "{{ "{{ get_env(name='AWS_REGION', default='us-east-1') }}" }}"
+ANTHROPIC_VERTEX_PROJECT_ID = 'data-eq-408302'
+CLOUD_ML_REGION = 'us'
+AGY_ADC_AUTH = "true"
+GOOGLE_CLOUD_PROJECT = "data-eq-408302"
+GOOGLE_CLOUD_QUOTA_PROJECT = "data-eq-408302"
+GOOGLE_CLOUD_LOCATION = "global"
+CLAUDE_PLUGIN_ROOT = "{{ .chezmoi.homeDir }}/.claude/skills/project"
