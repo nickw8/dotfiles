@@ -59,7 +59,9 @@ zc_render() {
 zc_hash() { zc_render $1 | sed -n 's/^# sources: //p' }
 
 case_zcompile() {
-  # AC-25: run the script as apply would, in the sandbox.
+  # AC-25: run the script as apply would, in the sandbox, after an apply (which also
+  # undoes edits an earlier case made).
+  sb_reapply
   assert_match "zcompile script runs" "zsh-zcompile: compiled *" "$(sb_zcompile 2>&1)"
 
   # Every plugin file the modules source, every module, .zshrc and .p10k.zsh.
@@ -71,8 +73,9 @@ case_zcompile() {
   # Re-apply, as the next `chezmoi apply` does: exact externals must keep their .zwc.
   sb_reapply
   local -a missing=()
-  for f in $files; do [[ $f.zwc -nt $f ]] || missing+=${f#$SB_HOME/}; done
-  assert_eq "each has a .zwc newer than its source, after a re-apply" "" "${missing[*]}"
+  # zsh loads FILE.zwc when FILE is not newer (whole seconds), so that is the check.
+  for f in $files; do [[ -e $f.zwc && ! $f -nt $f.zwc ]] || missing+=${f#$SB_HOME/}; done
+  assert_eq "each has a .zwc zsh will load, after a re-apply" "" "${missing[*]}"
 
   # The rendered hash follows a pin and a config source.
   local base=$(zc_hash $REPO) copy=$SB/src
