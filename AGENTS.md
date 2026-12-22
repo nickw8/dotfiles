@@ -27,6 +27,28 @@ aborts the apply on failure, so a config that doesn't parse never reaches `$HOME
   the previous config with
   `git checkout 4df9e74 -- dot_zshrc dot_zshenv dot_zprofile dot_config/zsh .chezmoiremove && chezmoi apply`.
   That config sets no `HISTFILE`, so zsh saves no native history; atuin still records.
+- **Manual cleanup:** the old Zinit dirs under `~/.local/share/zsh/zinit` are unused. Delete
+  them once you no longer need the Zinit rollback.
+
+How startup works: `docs/architecture/zsh-startup.md`. The suite: `zsh tests/zsh/run.zsh`.
+
+## zsh follow-ups
+
+Not built yet, from the zsh-performance-architecture work:
+
+- A guard for atmos: atmos runs terraform directly, so it is unguarded today.
+- Tab completion for atmos. It needs a global atmos in mise, so the refresh hook can run
+  `atmos completion zsh`.
+- A full bug sweep of zsh-autosuggestions.
+- Pin mise tool versions. Every tool is `latest` today, and auto-prune is on.
+- Guards: read the url from liquibase's `liquibase.properties`, and handle kubectl
+  `--kubeconfig` with multiple files.
+- A WSL CI runner for `tests/zsh`.
+- Move ZDOTDIR to `$XDG_CONFIG_HOME/zsh`, so `.zshrc` and `.zprofile` live under
+  `dot_config/zsh`.
+- A parity review for Nushell.
+- User READMEs per area (usage, key bindings, tips, links to the tools' docs), zsh first,
+  then mise, atuin and the rest.
 
 ## Agent skills
 

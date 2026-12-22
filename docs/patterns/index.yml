@@ -32,3 +32,11 @@
 #   doc: docs/patterns/http-endpoint.md
 #   status: canonical
 #   example: src/api/routes/health.py
+
+- concern: zsh module
+  doc: docs/architecture/zsh-startup.md
+  status: canonical
+  example: dot_config/zsh/history.zsh
+  why: one concern per file, a header comment naming its step in dot_zshrc, no wildcard sourcing and no work done at startup beyond setting state
+  verify: tests/zsh/docs.test.zsh
+  limits: a new module also needs its own `source` line in dot_zshrc, at its place in the sequence, plus a row in zsh-startup.md. A file outside dot_config/zsh/ also needs adding to the zcompile hash list

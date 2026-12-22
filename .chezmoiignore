@@ -27,5 +27,6 @@ docs/**
 scripts/
 scripts/**
 AGENTS.md
+README.md
 tests/
 tests/**
