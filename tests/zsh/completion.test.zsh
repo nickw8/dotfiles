@@ -71,5 +71,6 @@ case_ownership() {
 }
 
 zmodload -F zsh/stat b:zstat
-t_run ${@:-compinit}
+(( $# )) || set -- compinit ownership
+t_run "$@"
 t_done
