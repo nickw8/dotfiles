@@ -45,3 +45,7 @@ fi
 export BAT_THEME="Visual Studio Dark+"
 export MANPAGER="sh -c 'col -bx | bat -l man -p'"
 
+
+# Added by OrbStack: command-line tools and integration
+# This won't be added again if you remove it.
+source ~/.orbstack/shell/init.zsh 2>/dev/null || :

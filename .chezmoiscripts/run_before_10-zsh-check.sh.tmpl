@@ -1,0 +1,4 @@
+#!/bin/sh
+# Abort `chezmoi apply` if the zsh config in this source is broken (spec D-13).
+# Bypass once, knowingly: chezmoi apply --exclude scripts
+exec zsh {{ joinPath .chezmoi.sourceDir "tests/zsh/check.zsh" | quote }}

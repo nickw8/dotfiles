@@ -27,3 +27,5 @@ docs/**
 scripts/
 scripts/**
 AGENTS.md
+tests/
+tests/**

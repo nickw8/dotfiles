@@ -21,6 +21,9 @@ export XDG_STATE_HOME="$HOME/.local/state"
 export AWS_SHARED_CREDENTIALS_FILE="$XDG_CONFIG_HOME/aws/credentials"
 export AWS_CONFIG_FILE="$XDG_CONFIG_HOME/aws/config"
 
+# path is unique: a duplicate entry is dropped and its first (highest-precedence)
+# occurrence kept.
+typeset -gU path
 export PATH="$HOME/.local/bin:$PATH"
 
 export CARGO_HOME="$XDG_DATA_HOME/cargo"
@@ -28,6 +31,10 @@ export RUSTUP_HOME="$XDG_DATA_HOME/rustup"
 
 export TERMINFO="$XDG_DATA_HOME/terminfo"
 export TERMINFO_DIRS="$XDG_DATA_HOME/terminfo:/usr/share/terminfo"
+# Ghostty ships its own terminfo (xterm-ghostty); it must come first to resolve.
+if [[ "$TERM_PROGRAM" == "ghostty" ]]; then
+  export TERMINFO_DIRS="/Applications/Ghostty.app/Contents/Resources/terminfo:/opt/homebrew/opt/ncurses/share/terminfo:$TERMINFO_DIRS"
+fi
 
 export LESSHISTFILE="$XDG_STATE_HOME"/less/history
 
@@ -55,7 +62,13 @@ else
     export GPG_TTY="$TTY"
 fi
 
+
 # >>> mise (managed by claude-code-data-hub setup-engineer) >>>
+# mise itself on PATH, so the activation below finds it.
+case ":$PATH:" in
+  *":/Users/nickweight/.local/bin:"*) ;;
+  *) export PATH="/Users/nickweight/.local/bin:$PATH" ;;
+esac
 # mise shims on PATH so non-interactive shells (Claude Code, IDEs) pick up
 # newly `mise install`-ed tools after a `mise reshim` — no restart required.
 case ":$PATH:" in

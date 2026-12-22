@@ -113,9 +113,9 @@ vendor_env_dir=$XDG_CONFIG_HOME/zsh/vendors
 user_dir=$XDG_CONFIG_HOME/zsh/user
 
 zinit wait lucid light-mode is-snippet id-as for \
-  "$vendor_env_dir/"mise.zsh \
   "$vendor_env_dir/"^mise.zsh \
-  "$user_dir/"*.zsh
+  "$user_dir/"*.zsh \
+  "$vendor_env_dir/"mise.zsh
 
 # ====================================
 # ✨ Zinit: Finalize Setup
