@@ -75,5 +75,24 @@ case_history() {
   rm -f $SB_HOME/bin/atuin
 }
 
+# tab — AC-23 (Tab opens fzf-tab): a real Tab press in a PTY hands the matches to fzf.
+# A bound ^I is not enough: this proves the widget reaches fzf. PTY_DELAY must let ZLE start first.
+case_tab() {
+  local log=$SB/fzf.log
+  local -a reply
+  mkdir -p $SB_HOME/bin
+  ln -sf $MOCK_BIN/_mock $SB_HOME/bin/fzf
+  # Re-prepend ~/bin after mise's precmd, as case_history does for atuin.
+  print -r -- '_zz_mock_first() { path=($HOME/bin $path) }; precmd_functions+=(_zz_mock_first)' \
+    >> $SB_HOME/.config/zsh/keys.zsh
+  sb_cmd MOCK_LOG=$log -- zsh -i
+  PTY_DELAY=1 pty_run $'\x15ls /usr/\t\x15exit' $reply >/dev/null 2>&1
+  local n=$(grep -c '^fzf .*--expect' $log 2>/dev/null)
+  if (( n > 0 )); then ok "Tab on 'ls /usr/' runs fzf ($n call)"
+  else fail "Tab on 'ls /usr/' runs fzf" "0 fzf calls"; fi
+  sed -i.bak '$d' $SB_HOME/.config/zsh/keys.zsh
+  rm -f $SB_HOME/bin/fzf
+}
+
 t_run ${@:-bindings}
 t_done

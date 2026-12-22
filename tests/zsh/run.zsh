@@ -10,7 +10,7 @@ local -a suite=(
   "guards.test.zsh"
   "startup.test.zsh guards edit-propagation no-fetch zcompile"
   "completion.test.zsh compinit ownership"
-  "widgets.test.zsh bindings history"
+  "widgets.test.zsh bindings history tab"
   "prompt.test.zsh aws"
   "assets.test.zsh atomic nu"
   "docs.test.zsh"
