@@ -8,7 +8,7 @@ local -a suite=(
   "env.test.zsh env mise fresh-assets"
   "rollback.test.zsh"
   "guards.test.zsh"
-  "startup.test.zsh guards edit-propagation no-fetch zcompile"
+  "startup.test.zsh guards autoload edit-propagation no-fetch zcompile"
   "completion.test.zsh compinit ownership"
   "widgets.test.zsh bindings history tab"
   "prompt.test.zsh aws"

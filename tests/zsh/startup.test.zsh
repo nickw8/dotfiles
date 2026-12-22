@@ -1,6 +1,7 @@
 #!/usr/bin/env zsh
 # Interactive startup in the sandbox. Usage: zsh tests/zsh/startup.test.zsh [case...]
 #   guards           — AC-3: guard functions exist on the first command
+#   autoload         — Task 3: functions/ autoloads; each first call runs its function
 #   edit-propagation — AC-11: a config edit applies to the next shell, no cache refresh
 #   no-fetch         — AC-12: pinned plugins; a warm start runs no git/curl/wget/zcompile
 #   zcompile         — AC-25: apply-time zcompile covers every sourced file; its hash
@@ -100,6 +101,27 @@ case_zcompile() {
 sb_reapply() {
   chezmoi apply --source $REPO --destination $SB_HOME --config $SB/chezmoi.toml \
     --persistent-state $SB/state.boltdb --exclude scripts --no-tty --force >/dev/null
+}
+
+# Task 3: functions/ holds zsh autoload files only. Each defines one function named after
+# its file, so the first call runs it; a sourced library there would only define helpers.
+case_autoload() {
+  local f n defs
+  local -a files=($SB_HOME/.config/zsh/functions/*(N.))
+  (( $#files )) && ok "functions/ has ${#files} autoload file(s)" || fail "functions/ has autoload files"
+  for f in $files; do
+    n=${f:t}
+    defs=$(sed -n 's/^\([A-Za-z_][A-Za-z0-9_]*\)() *{.*/\1/p' $f | tr '\n' ' ')
+    assert_eq "functions/$n defines only $n" "$n " "$defs"
+  done
+
+  # The first call of a file in that shape runs its body. A probe, not remove_tf_state:
+  # mise's PATH would put the real terraform ahead of any mock.
+  local probe=$SB_HOME/.config/zsh/functions/zz_probe
+  print -r -- $'# probe\nzz_probe() { print -r -- "probe ran $1" }' >| $probe
+  assert_eq "first call of an autoloaded function runs it" "probe ran 1" \
+    "$(sb_zsh -- -i -c 'zz_probe 1' 2>/dev/null)"
+  rm -f $probe
 }
 
 t_run ${@:-guards}
