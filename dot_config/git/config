@@ -23,3 +23,7 @@
 
 [color]
 	ui = auto
+[includeIf "gitdir:~/projects/"]
+	path = ~/.config/git/config-equiscript
+[pull]
+	rebase = true
