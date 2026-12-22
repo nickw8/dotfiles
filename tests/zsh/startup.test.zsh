@@ -60,9 +60,7 @@ zc_hash() { zc_render $1 | sed -n 's/^# sources: //p' }
 
 case_zcompile() {
   # AC-25: run the script as apply would, in the sandbox.
-  zc_render $REPO >| $SB/zcompile.zsh
-  assert_match "zcompile script runs" "zsh-zcompile: compiled *" \
-    "$(sb_env -- zsh $SB/zcompile.zsh 2>&1)"
+  assert_match "zcompile script runs" "zsh-zcompile: compiled *" "$(sb_zcompile 2>&1)"
 
   # Every plugin file the modules source, every module, .zshrc and .p10k.zsh.
   local plugins=$SB_HOME/.local/share/zsh/plugins f

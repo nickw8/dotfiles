@@ -8,6 +8,7 @@
 #   sb_cmd [VAR=v]... -- CMD    set reply to that argv (for pty_run)
 #   sb_zsh [VAR=v]... -- ARGS   sb_env ... -- zsh ARGS
 #   sb_vendors             generate the tool integrations from the host binaries
+#   sb_zcompile            run the apply-time zcompile script in the sandbox
 #   ok / fail / assert_eq / assert_match   plain assertions
 #   t_run CASE... / t_done                 run case_<name>s; t_done exits
 
@@ -109,6 +110,14 @@ sb_vendors() {
   done
   mise completion zsh >| $SB_HOME/.local/share/zsh/site-functions/_mise \
     || { print -ru2 -- "sb_vendors: mise completion zsh failed"; return 1 }
+}
+
+# sb_zcompile — run the apply-time zcompile script (spec D-17) in the sandbox, as
+# `chezmoi apply` would after sb_render (which excludes scripts). Prints its output.
+sb_zcompile() {
+  chezmoi execute-template --source $REPO --config $SB/chezmoi.toml --no-tty \
+    < $REPO/.chezmoiscripts/run_onchange_after_20-zsh-zcompile.sh.tmpl >| $SB/zcompile.zsh &&
+    sb_env -- zsh $SB/zcompile.zsh
 }
 
 # The zsh files the source deploys, relative to the sandbox HOME.
