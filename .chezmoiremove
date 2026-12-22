@@ -1,0 +1,2 @@
+# Moved to .config/zsh/guards/ (zsh-performance-architecture task 2)
+.config/zsh/user/prod-guard-*.zsh

@@ -69,3 +69,15 @@ sb_zsh_files() {
 zsh_parse() {
   ( emulate -R zsh; eval "__zsh_parse() {"$'\n'"$(<$1)"$'\n'"}" )
 }
+
+# pty_run ANSWER CMD... — run CMD on a pseudo-terminal (as zsh-bench does), with ANSWER
+# typed at it, so a `read </dev/tty` gets ANSWER instead of blocking on a real terminal.
+# Prints the terminal output, CRs stripped. Stdin is a process substitution kept open
+# past the child's exit, so `script` never forwards an early EOF.
+pty_run() {
+  local answer=$1; shift
+  local -a cmd
+  if [[ $OSTYPE == darwin* ]]; then cmd=(script -q /dev/null "$@")
+  else cmd=(script -qec "${(j: :)${(q)@}}" /dev/null); fi
+  $cmd < <(print -r -- $answer; sleep 3) | tr -d '\r'
+}
