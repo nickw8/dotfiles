@@ -8,7 +8,8 @@ source $zsh_plugins/fzf-tab/fzf-tab.plugin.zsh
 
 [[ -r $zsh_vendors/zoxide.zsh ]] && source $zsh_vendors/zoxide.zsh
 [[ -r $zsh_vendors/atuin.zsh ]] && source $zsh_vendors/atuin.zsh
-source $zsh_config/atuin-history-arrow.zsh
+# After atuin init, which sets its own strategy: no atuin process per keystroke.
+ZSH_AUTOSUGGEST_STRATEGY=(history completion)
 
 source $zsh_plugins/ohmyzsh/lib/git.zsh
 # The git plugin forks `git version` on every start when git is macOS /usr/bin/git

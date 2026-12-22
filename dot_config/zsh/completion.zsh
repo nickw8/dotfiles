@@ -28,10 +28,17 @@ zstyle ':completion:*:*:*:users' ignored-patterns \
   usbmux uucp vcsa wwwrun xfs '_*'
 zstyle '*' single-ignored show
 
-mkdir -p ${XDG_CACHE_HOME:-$HOME/.cache}/zsh
-autoload -Uz compinit
-compinit -d ${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zcompdump
+# compinit once, with its security check (no -C/-u). It rebuilds the dump itself when
+# the fpath file set changes; the compiled dump follows, and `source` prefers the .zwc.
+() {
+  local dump=${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zcompdump
+  [[ -d $dump:h ]] || mkdir -p $dump:h
+  autoload -Uz compinit
+  compinit -d $dump
+  [[ $dump.zwc -nt $dump ]] || zcompile -R -- $dump.zwc $dump
+}
 
-# carapace registers its completers with compdef, so it needs compinit first.
-export CARAPACE_BRIDGES='zsh,fish,bash,inshellisense'
+# carapace registers its completers with compdef, so it needs compinit first. Its
+# excludes and bridges are fixed when vendors/carapace.zsh is generated
+# (functions/dotfiles_refresh_shell_assets), not here.
 [[ -r $zsh_vendors/carapace.zsh ]] && source $zsh_vendors/carapace.zsh

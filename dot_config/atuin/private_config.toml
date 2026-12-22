@@ -107,6 +107,11 @@ inline_height = 0
 # This applies for new installs. Old installs will keep the old behaviour unless configured otherwise.
 enter_accept = true
 
+## Shell bindings are owned by ~/.config/zsh/keys.zsh: ^R is bound to atuin-search
+## there, and Up/Down use native history search.
+bind_ctrl_r = false
+bind_up_arrow = false
+
 ## Defaults to "emacs".  This specifies the keymap on the startup of `atuin
 ## search`.  If this is set to "auto", the startup keymap mode in the Atuin
 ## search is automatically selected based on the shell's keymap where the

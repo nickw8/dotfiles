@@ -5,6 +5,7 @@
 #
 #   sb_render              render the source into $SB_HOME (scripts never run)
 #   sb_env [VAR=v]... -- CMD    run CMD in the sandbox with a clean environment
+#   sb_cmd [VAR=v]... -- CMD    set reply to that argv (for pty_run)
 #   sb_zsh [VAR=v]... -- ARGS   sb_env ... -- zsh ARGS
 #   sb_vendors             generate the tool integrations from the host binaries
 #   ok / fail / assert_eq / assert_match   plain assertions
@@ -61,14 +62,18 @@ sb_render() {
 }
 sb_cleanup() { [[ -n ${SB-} ]] && rm -rf -- $SB }
 
-# sb_env [VAR=value]... -- CMD... — clean environment, sandbox HOME.
-sb_env() {
+# sb_cmd [VAR=value]... -- CMD... — sets reply to the argv sb_env runs, for wrappers
+# such as pty_run that need an external command.
+sb_cmd() {
   local -a extra
   while (( $# )) && [[ $1 != -- ]]; do extra+=$1; shift; done
   shift
-  env -i HOME=$SB_HOME USER=${USER:-test} LOGNAME=${USER:-test} TERM=xterm-256color \
-    TMPDIR=${TMPDIR:-/tmp} PATH=$SB_BASE_PATH $extra "$@"
+  reply=(env -i HOME=$SB_HOME USER=${USER:-test} LOGNAME=${USER:-test} TERM=xterm-256color
+    TMPDIR=${TMPDIR:-/tmp} PATH=$SB_BASE_PATH $extra "$@")
 }
+
+# sb_env [VAR=value]... -- CMD... — clean environment, sandbox HOME.
+sb_env() { local -a reply; sb_cmd "$@"; $reply }
 
 # sb_zsh [VAR=value]... -- zsh-args
 sb_zsh() {
@@ -113,11 +118,19 @@ zsh_parse() {
 # pty_run ANSWER CMD... — run CMD on a pseudo-terminal (as zsh-bench does), with ANSWER
 # typed at it, so a `read </dev/tty` gets ANSWER instead of blocking on a real terminal.
 # Prints the terminal output, CRs stripped. Stdin is a process substitution kept open
-# past the child's exit, so `script` never forwards an early EOF.
+# past the child's exit, so `script` never forwards an early EOF. With PTY_DELAY=<secs>,
+# ANSWER is typed one key at a time after a 1 s start-up wait, so zle sees each keystroke.
 pty_run() {
   local answer=$1; shift
   local -a cmd
   if [[ $OSTYPE == darwin* ]]; then cmd=(script -q /dev/null "$@")
   else cmd=(script -qec "${(j: :)${(q)@}}" /dev/null); fi
-  $cmd < <(print -r -- $answer; sleep 3) | tr -d '\r'
+  $cmd < <(pty_feed $answer; sleep 3) | tr -d '\r'
+}
+pty_feed() {
+  if [[ -z ${PTY_DELAY-} ]]; then print -r -- $1; return; fi
+  local i
+  sleep 1
+  for (( i = 1; i <= $#1; i++ )); do print -rn -- "${1[i]}"; sleep $PTY_DELAY; done
+  print
 }

@@ -34,7 +34,8 @@ dotfiles_refresh_shell_assets() {
       atuin init nu > "$xdg_config_home/nushell/autoload/atuin.nu"
       ;;
     carapace)
-      carapace _carapace zsh > "$xdg_config_home/zsh/vendors/carapace.zsh"
+      # Native zsh completion wins for these; no bridges (spec D-9).
+      CARAPACE_EXCLUDES=git,docker,brew,mise CARAPACE_BRIDGES= carapace _carapace zsh >"$xdg_config_home/zsh/vendors/carapace.zsh"
       carapace _carapace nushell > "$xdg_config_home/nushell/autoload/carapace.nu"
       ;;
     *)
