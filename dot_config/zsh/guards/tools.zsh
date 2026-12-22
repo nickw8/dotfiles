@@ -86,60 +86,6 @@ prod_guard_parse_kubectl() {
 }
 
 kubectl() {
-  local real_kubectl="$1"
-  shift
-
-  local arg cmd="" subcmd="" ctx="" expect_value=false
-  local -a global_args=()
-
-  prod_guard_init_result
-
-  for arg in "$@"; do
-    if [[ -n "$cmd" ]]; then
-      [[ -z "$subcmd" ]] && subcmd="$arg"
-      break
-    fi
-
-    if $expect_value; then
-      global_args+=("$arg")
-      expect_value=false
-      continue
-    fi
-
-    case "$arg" in
-      --)
-        break
-        ;;
-      --*=*)
-        global_args+=("$arg")
-        ;;
-      -*)
-        if (( ${KUBECTL_GLOBAL_FLAGS_WITH_VALUES[(Ie)$arg]} || ${KUBECTL_SHORT_FLAGS_WITH_VALUES[(Ie)$arg]} )); then
-          expect_value=true
-        fi
-        global_args+=("$arg")
-        ;;
-      *)
-        cmd="$arg"
-        ;;
-    esac
-  done
-
-  PROD_GUARD_RESULT[cmd]="$cmd"
-  PROD_GUARD_RESULT[subcmd]="$subcmd"
-
-  if ! prod_guard_action_is_mutating kubectl "$cmd" "$subcmd" || prod_guard_kubectl_is_dry_run "$@"; then
-    PROD_GUARD_RESULT[skip]=1
-    PROD_GUARD_RESULT[summary]="kubectl ${cmd:-command}"
-    return 0
-  fi
-
-  ctx="$(prod_guard_kubectl_current_context "$real_kubectl" "${global_args[@]}")"
-  PROD_GUARD_RESULT[target]="$ctx"
-  PROD_GUARD_RESULT[summary]="kubectl ${cmd:-command} on context: ${ctx:-unknown}"
-}
-
-kubectl() {
   prod_guard_run_wrapper kubectl "$(whence -p kubectl)" prod_guard_parse_kubectl "$@"
 }
 
