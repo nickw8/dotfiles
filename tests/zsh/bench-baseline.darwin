@@ -1,0 +1,5 @@
+command_lag_ms=11.133
+first_command_lag_ms=199.028
+first_prompt_lag_ms=19.656
+input_lag_ms=4.348
+zsh_c_true_ms=2.138
