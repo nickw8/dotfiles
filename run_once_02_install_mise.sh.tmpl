@@ -10,13 +10,10 @@ fi
 
 export PATH="$HOME/.local/bin:$PATH"
 
-refresh_shell_assets="${XDG_CONFIG_HOME:-$HOME/.config}/zsh/user/dotfiles-refresh-shell-assets.zsh"
-if [ -f "$refresh_shell_assets" ]; then
-  # shellcheck source=/dev/null
-  . "$refresh_shell_assets"
-  dotfiles_refresh_shell_assets mise
+if [ -x "$HOME/.local/bin/dotfiles-refresh-shell-assets" ]; then
+  "$HOME/.local/bin/dotfiles-refresh-shell-assets" mise
 else
-  echo "[WARN] Missing $refresh_shell_assets; skipping shell asset generation."
+  echo "[WARN] Missing ~/.local/bin/dotfiles-refresh-shell-assets; skipping shell asset generation."
 fi
 
 if [ -f "${XDG_CONFIG_HOME:-$HOME/.config}/mise/config.toml" ]; then

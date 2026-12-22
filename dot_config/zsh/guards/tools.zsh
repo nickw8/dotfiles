@@ -1,16 +1,13 @@
+# kubectl --dry-run: bare, =client and =server are dry; =none and =false are real runs.
 prod_guard_kubectl_is_dry_run() {
-  local arg next_is_dry_run=false
+  local arg
 
   for arg in "$@"; do
-    if $next_is_dry_run; then
-      return 0
-    fi
-
     case "$arg" in
-      --dry-run)
-        next_is_dry_run=true
+      --)
+        break
         ;;
-      --dry-run=*)
+      --dry-run|--dry-run=client|--dry-run=server|--dry-run=true)
         return 0
         ;;
     esac
@@ -26,24 +23,24 @@ prod_guard_kubectl_current_context() {
   "$real_kubectl" "$@" config current-context 2>/dev/null
 }
 
+# kubectl takes global flags anywhere in argv, so scan all of it: --context after the
+# subcommand still decides the target, and an explicit --context beats the current one.
 prod_guard_parse_kubectl() {
   local real_kubectl="$1"
   shift
 
-  local arg cmd="" subcmd="" ctx="" expect_value=false
-  local -a global_args=()
+  local arg cmd="" subcmd="" ctx="" expect_value=""
+  local -a kubeconfig=()
 
   prod_guard_init_result
 
   for arg in "$@"; do
-    if [[ -n "$cmd" ]]; then
-      [[ -z "$subcmd" ]] && subcmd="$arg"
-      break
-    fi
-
-    if $expect_value; then
-      global_args+=("$arg")
-      expect_value=false
+    if [[ -n "$expect_value" ]]; then
+      case "$expect_value" in
+        --context) ctx="$arg" ;;
+        --kubeconfig) kubeconfig=(--kubeconfig "$arg") ;;
+      esac
+      expect_value=""
       continue
     fi
 
@@ -51,17 +48,25 @@ prod_guard_parse_kubectl() {
       --)
         break
         ;;
+      --context=*)
+        ctx="${arg#--context=}"
+        ;;
+      --kubeconfig=*)
+        kubeconfig=("$arg")
+        ;;
       --*=*)
-        global_args+=("$arg")
         ;;
       -*)
         if (( ${KUBECTL_GLOBAL_FLAGS_WITH_VALUES[(Ie)$arg]} || ${KUBECTL_SHORT_FLAGS_WITH_VALUES[(Ie)$arg]} )); then
-          expect_value=true
+          expect_value="$arg"
         fi
-        global_args+=("$arg")
         ;;
       *)
-        cmd="$arg"
+        if [[ -z "$cmd" ]]; then
+          cmd="$arg"
+        elif [[ -z "$subcmd" ]]; then
+          subcmd="$arg"
+        fi
         ;;
     esac
   done
@@ -75,7 +80,7 @@ prod_guard_parse_kubectl() {
     return 0
   fi
 
-  ctx="$(prod_guard_kubectl_current_context "$real_kubectl" "${global_args[@]}")"
+  [[ -n "$ctx" ]] || ctx="$(prod_guard_kubectl_current_context "$real_kubectl" "${kubeconfig[@]}")"
   PROD_GUARD_RESULT[target]="$ctx"
   PROD_GUARD_RESULT[summary]="kubectl ${cmd:-command} on context: ${ctx:-unknown}"
 }
@@ -88,7 +93,7 @@ prod_guard_parse_terraform() {
   local real_terraform="$1"
   shift
 
-  local arg cmd="" subcmd="" ws="" var_file="" next_flag_value=""
+  local arg cmd="" subcmd="" ws="" var_file="" chdir="" next_flag_value=""
 
   prod_guard_init_result
 
@@ -97,6 +102,9 @@ prod_guard_parse_terraform() {
       case "$next_flag_value" in
         -var-file)
           var_file="$arg"
+          ;;
+        -chdir)
+          chdir="$arg"
           ;;
       esac
 
@@ -111,6 +119,10 @@ prod_guard_parse_terraform() {
         ;;
       -var-file=*)
         var_file="${arg#-var-file=}"
+        continue
+        ;;
+      -chdir=*)
+        chdir="${arg#-chdir=}"
         continue
         ;;
     esac
@@ -134,7 +146,12 @@ prod_guard_parse_terraform() {
     return 0
   fi
 
-  ws="$($real_terraform workspace show 2>/dev/null)"
+  # TF_WORKSPACE overrides the selected workspace; otherwise ask in the -chdir dir.
+  if [[ -n "${TF_WORKSPACE:-}" ]]; then
+    ws="$TF_WORKSPACE"
+  else
+    ws="$("$real_terraform" ${chdir:+-chdir=$chdir} workspace show 2>/dev/null)"
+  fi
   PROD_GUARD_RESULT[target]="${ws} ${var_file}"
   PROD_GUARD_RESULT[summary]="terraform ${cmd:-command} workspace=${ws:-unknown}${var_file:+ var-file=$var_file}"
 }
@@ -147,41 +164,34 @@ prod_guard_parse_liquibase() {
   local _real_liquibase="$1"
   shift
 
-  local arg cmd="" context="" url="" next_is_context=false next_is_url=false
+  local arg cmd="" context="" url="" expect_value=""
 
   prod_guard_init_result
 
   for arg in "$@"; do
-    if $next_is_context; then
-      context="$arg"
-      next_is_context=false
-      continue
-    fi
-
-    if $next_is_url; then
-      url="$arg"
-      next_is_url=false
+    if [[ -n "$expect_value" ]]; then
+      case "$expect_value" in
+        --contexts|--context-filter) context="$arg" ;;
+        --url) url="$arg" ;;
+      esac
+      expect_value=""
       continue
     fi
 
     case "$arg" in
-      --contexts|--context-filter)
-        next_is_context=true
-        ;;
       --contexts=*|--context-filter=*)
-        context="${arg#--contexts=}"
-        context="${context#--context-filter=}"
-        ;;
-      --url)
-        next_is_url=true
+        context="${arg#*=}"
         ;;
       --url=*)
         url="${arg#--url=}"
         ;;
+      -*=*)
+        ;;
+      -*)
+        (( ${LIQUIBASE_FLAGS_WITH_VALUES[(Ie)$arg]} )) && expect_value="$arg"
+        ;;
       *)
-        if [[ -z "$cmd" ]]; then
-          cmd="$arg"
-        fi
+        [[ -z "$cmd" ]] && cmd="$arg"
         ;;
     esac
   done
@@ -250,7 +260,7 @@ ku() {
       "${build[@]}" | "$real_kubectl" apply -f -
       ;;
     diff)
-      "${build[@]}" | kubectl diff -f -
+      "${build[@]}" | "$real_kubectl" diff -f -
       ;;
     dry)
       "${build[@]}" | "$real_kubectl" apply --dry-run=client -f -

@@ -1,0 +1,5 @@
+# Superseded zsh layout: modules moved to .config/zsh/, guards to .config/zsh/guards/.
+.config/zsh/user
+# Moved into ~/.local/bin/dotfiles-refresh-shell-assets, or dead: autoloaded from here, they would still load.
+.config/zsh/functions/dotfiles_refresh_shell_assets
+.config/zsh/functions/check_zcompile

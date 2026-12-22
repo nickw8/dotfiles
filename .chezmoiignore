@@ -12,7 +12,7 @@
 .config/zoxide/init.nu
 .config/zsh/.DS_Store
 .config/zsh/.zsh_history
-.config/zsh/user/*.zwc
+.config/zsh/**/*.zwc
 .config/zsh/vendors/
 .config/zsh/vendors/**
 .local/share/zsh/site-functions/
@@ -31,3 +31,6 @@ AGENTS.md
 # VS Code configs kept for reference; VS Code never reads them from ~
 keybindings.json
 settings.json
+README.md
+tests/
+tests/**

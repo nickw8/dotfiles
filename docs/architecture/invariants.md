@@ -29,12 +29,6 @@ precisely enough to run it: a test class, a script plus its stage, a hook file.
 |---|---|---|
 | *the rule, in one line, as a statement that is true* | *the check that fails when it stops being true* | *the named allowlist, or —* |
 
-## Example, replace me
-
-| Invariant | Enforced by | Exception list |
-|---|---|---|
-| Money crosses every boundary as integer minor units, never a float | `tests/unit/test_money.py::test_no_float_amount_crosses_a_boundary` | `FLOAT_AMOUNT_EXEMPT` |
-
 ---
 
 A rule with nothing to run is not an invariant yet — it is advice, and advice lives in the

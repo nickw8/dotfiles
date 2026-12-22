@@ -1,0 +1,12 @@
+#!/bin/sh
+# Mock for every tool the tests must never run for real. Logs "name argv..." one line per
+# call to $MOCK_LOG, then answers the few queries the guards make.
+name=${0##*/}
+# One write per line: piped mocks (kustomize | kubectl) log concurrently.
+line=$name; for a in "$@"; do line="$line $a"; done
+printf '%s\n' "$line" >>"${MOCK_LOG:-/dev/null}"
+case "$name $*" in
+  *"config current-context"*) [ -n "$MOCK_KUBE_CONTEXT" ] && printf '%s\n' "$MOCK_KUBE_CONTEXT" ;;
+  *"workspace show"*) [ -n "$MOCK_TF_WORKSPACE" ] && printf '%s\n' "$MOCK_TF_WORKSPACE" ;;
+esac
+exit 0

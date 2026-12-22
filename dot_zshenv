@@ -7,8 +7,8 @@
 # Example: Setting the PATH variable or other environment variables that need to be universally accessible.
 
 # ---- Language -----
+# LANG, not LC_ALL: LC_ALL would override LC_COLLATE.
 export LANG='en_US.UTF-8'
-export LC_ALL="en_US.UTF-8"
 export LC_COLLATE='C'
 
 # ---- XDG Directory Settings -----
@@ -21,15 +21,37 @@ export XDG_STATE_HOME="$HOME/.local/state"
 export AWS_SHARED_CREDENTIALS_FILE="$XDG_CONFIG_HOME/aws/credentials"
 export AWS_CONFIG_FILE="$XDG_CONFIG_HOME/aws/config"
 
-export PATH="$HOME/.local/bin:$PATH"
+# path is unique: a duplicate entry is dropped and its first (highest-precedence)
+# occurrence kept.
+typeset -gU path fpath
+# User and Homebrew dirs ahead of the system ones. .zprofile re-applies this after
+# macOS path_helper (/etc/zprofile) moves the system dirs back to the front.
+typeset -ga zshenv_path_prefix=(
+  $HOME/{,s}bin(N)
+  $HOME/.local/bin(N)
+  /opt/{homebrew,local}/{,s}bin(N)
+  /usr/local/{,s}bin(N)
+)
+path=($zshenv_path_prefix $path)
 
 export CARGO_HOME="$XDG_DATA_HOME/cargo"
 export RUSTUP_HOME="$XDG_DATA_HOME/rustup"
 
 export TERMINFO="$XDG_DATA_HOME/terminfo"
 export TERMINFO_DIRS="$XDG_DATA_HOME/terminfo:/usr/share/terminfo"
+# Ghostty ships its own terminfo (xterm-ghostty); it must come first to resolve.
+if [[ "$TERM_PROGRAM" == "ghostty" ]]; then
+  export TERMINFO_DIRS="/Applications/Ghostty.app/Contents/Resources/terminfo:/opt/homebrew/opt/ncurses/share/terminfo:$TERMINFO_DIRS"
+fi
 
 export LESSHISTFILE="$XDG_STATE_HOME"/less/history
+
+# ---- Editor and pager -----
+export EDITOR=nvim
+export LESS=${LESS:-'-g -i -M -R -S -w -z-4'}
+export PAGER=${PAGER:-less}
+export BAT_THEME="Visual Studio Dark+"
+export MANPAGER="sh -c 'col -bx | bat -l man -p'"
 
 # export ZDOTDIR="$HOME/.config/zsh"
 
@@ -38,24 +60,20 @@ export REPO_HOME="$HOME/projects"
 SHELL_SESSIONS_DISABLE=1
 
 # WSL only: route links to the Windows default browser
-if [[ -n "$WSL_DISTRO_NAME" ]] || [[ "$(uname -r)" == *[Mm]icrosoft* ]]; then
+if [[ -n $WSL_DISTRO_NAME || -r /proc/sys/fs/binfmt_misc/WSLInterop ]]; then
   export BROWSER=wslview
 fi
 
-# Ensure that a non-login, non-interactive shell has a defined environment.
-if [[ ("$SHLVL" -eq 1 && ! -o LOGIN) && -s "${ZDOTDIR:-$HOME}/.zprofile" ]]; then
-    source "${ZDOTDIR:-$HOME}/.zprofile"
-fi
+# gpg-agent pinentry needs the terminal; zsh already knows it, no `tty` fork.
+export GPG_TTY=$TTY
 
-# Set the GPG_TTY to be the same as the TTY, either via the env var
-# or via the tty command.
-if [ -n "$TTY" ]; then
-    export GPG_TTY=$(tty)
-else
-    export GPG_TTY="$TTY"
-fi
 
 # >>> mise (managed by claude-code-data-hub setup-engineer) >>>
+# mise itself on PATH, so the activation below finds it.
+case ":$PATH:" in
+  *":$HOME/.local/bin:"*) ;;
+  *) export PATH="$HOME/.local/bin:$PATH" ;;
+esac
 # mise shims on PATH so non-interactive shells (Claude Code, IDEs) pick up
 # newly `mise install`-ed tools after a `mise reshim` — no restart required.
 case ":$PATH:" in

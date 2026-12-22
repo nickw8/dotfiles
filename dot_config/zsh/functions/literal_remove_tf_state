@@ -1,0 +1,6 @@
+# Remove every resource from the current terraform state.
+remove_tf_state() {
+  terraform state list | while IFS= read -r item; do
+    terraform state rm "$item"
+  done
+}

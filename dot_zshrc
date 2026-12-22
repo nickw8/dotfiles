@@ -1,137 +1,44 @@
-# ---- Profiling: Start -----
-# zmodload zsh/zprof
-
-# zmodload zsh/datetime
-# setopt PROMPT_SUBST
-# PS4='+$EPOCHREALTIME %N:%i> '
-
-# logfile=$(mktemp zsh_profile.XXXXXXXX)
-# echo "Logging to $logfile"
-# exec 3>&2 2>$logfile
-
-# setopt XTRACE
-
-# To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
-# POWERLEVEL9K_DISABLE_CONFIGURATION_WIZARD=true
-
 # ====================================
-# ✨ Zinit Initialization
+# ✨ Interactive shell — the ordered orchestrator
 # ====================================
-typeset -gAH ZINIT
+# Every step is one named file, sourced in this order (docs/architecture/zsh-startup.md).
+# Nothing here fetches, installs or compiles plugins: `chezmoi apply` installs them,
+# pinned, from .chezmoiexternal.toml.
+#
+# Profile a start: zmodload zsh/zprof at the top of this file, zprof at the bottom.
 
-ZINIT=(
-  [HOME_DIR]=$HOME/.local/share/zsh/zinit
-  [BIN_DIR]=$HOME/.local/share/zsh/zinit/zinit.git
-  [OPTIMIZE_OUT_DISK_ACCESSES]=1
-  [COMPLETIONS_DIR]=$HOME/.local/share/zsh/zinit/completions
-  [SNIPPETS_DIR]=$HOME/.local/share/zsh/zinit/snippets
-  [ZCOMPDUMP_PATH]=$HOME/.local/share/zsh/zinit/zcompdump
-  [PLUGINS_DIR]=$HOME/.local/share/zsh/zinit/plugins
-  [COMPINIT_OPTS]="-C"
-)
-
-ZPFX=$ZINIT[HOME_DIR]/polaris
-ZI_REPO='zdharma-continuum'
-GH_RAW_URL='https://raw.githubusercontent.com'
-
-if [[ ! -e $ZINIT[BIN_DIR] ]]; then
-  info 'Downloading Zinit'
-  command mkdir -p ${ZINIT[HOME_DIR]}
-  command git clone https://github.com/${ZI_REPO}/zinit.git ${ZINIT[BIN_DIR]} || {
-    error 'Failed to clone Zinit repository'
-    return 1
-  }
-  info 'Setting up Zinit'
-  command chmod g-rwX ${ZINIT[HOME_DIR]}
-  zcompile ${ZINIT[BIN_DIR]}/zinit.zsh
-  info 'Successfully installed Zinit'
-fi
-
-if [[ -e "${ZINIT[BIN_DIR]}/zinit.zsh" ]]; then
-  source "${ZINIT[BIN_DIR]}/zinit.zsh"
-  autoload -Uz _zinit
-  (( ${+_comps} )) && _comps[zinit]=_zinit
-else
-  error "Unable to find 'zinit.zsh'"
-  return 1
-fi
-
-# ====================================
-# ✨ Prompt Configuration
-# ====================================
-
-POWERLEVEL9K_DISABLE_CONFIGURATION_WIZARD=true
-
+# 1. Powerlevel10k instant prompt. Must stay first; anything that reads stdin or prints
+#    goes above this line.
 if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
 fi
 
-zinit ice id-as depth=1; zinit light romkatv/powerlevel10k
-[[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
+zsh_config=${XDG_CONFIG_HOME:-$HOME/.config}/zsh
+zsh_plugins=${XDG_DATA_HOME:-$HOME/.local/share}/zsh/plugins
+zsh_vendors=$zsh_config/vendors
 
-# ====================================
-# ✨ Zinit: Oh-My-Zsh & Prezto Plugins
-# ====================================
+# 2. Options and history.
+source $zsh_config/options.zsh
+source $zsh_config/history.zsh
 
-zinit wait lucid is-snippet id-as for \
-  OMZL::{'clipboard','completion','git'}.zsh \
-  OMZP::{git,sudo,command-not-found}
+# 3. Prod guards — synchronous, so they exist before the first command (spec D-5).
+source $zsh_config/guards/config.zsh
+source $zsh_config/guards/core.zsh
+source $zsh_config/guards/tools.zsh
 
-# ====================================
-# ✨ Zinit: Plugins
-# ====================================
+# Autoloaded functions, then fpath, compinit and carapace.
+source $zsh_config/functions.zsh
+source $zsh_config/completion.zsh
 
-zinit wait lucid light-mode id-as for \
-  Aloxaf/fzf-tab \
-    atinit"
-      ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=50
-      bindkey '^_' autosuggest-execute
-      bindkey '^ ' autosuggest-accept" \
-    atload"_zsh_autosuggest_start" \
-  zsh-users/zsh-autosuggestions \
-  $ZI_REPO/fast-syntax-highlighting
+# mise, activated at runtime (a generated snapshot captures the generating shell's env).
+# After compinit and carapace: activate runs hook-env at once, whose `compinit -i` is then
+# a no-op and whose per-tool compdef stubs take over from carapace (spec D-7, D-9).
+(( $+commands[mise] )) && eval "$(mise activate zsh)"
 
-# ====================================
-# ✨ OS-specific Settings
-# ====================================
+# fzf-tab, zoxide, atuin, Oh My Zsh files, then highlighting and autosuggestions.
+source $zsh_config/plugins.zsh
+source $zsh_config/aliases.zsh
+source $zsh_config/keys.zsh
 
-if [[ "$(uname)" == "Darwin" ]]; then
-  zinit add-fpath /opt/homebrew/share/zsh/site-functions
-fi
-
-zinit add-fpath ${XDG_DATA_HOME:-$HOME/.local/share}/zsh/site-functions
-
-export CARAPACE_BRIDGES='zsh,fish,bash,inshellisense'
-
-# ====================================
-# ✨ ZINIT: Source Local Configs
-# ====================================
-
-setopt EXTENDED_GLOB
-
-vendor_env_dir=$XDG_CONFIG_HOME/zsh/vendors
-user_dir=$XDG_CONFIG_HOME/zsh/user
-
-zinit wait lucid light-mode is-snippet id-as for \
-  "$vendor_env_dir/"mise.zsh \
-  "$vendor_env_dir/"^mise.zsh \
-  "$user_dir/"*.zsh
-
-# ====================================
-# ✨ Zinit: Finalize Setup
-# ====================================
-
-zinit for atload'
-      zicompinit; zicdreplay
-      _zsh_highlight_bind_widgets
-      _zsh_autosuggest_bind_widgets' \
-    as'null' id-as'zinit-cleanup' lucid nocd wait \
-  $ZI_REPO/null
-
-# Bug in zsh-autosuggestions. This fixes it
-# unset ZSH_AUTOSUGGEST_USE_ASYNC
-
-# ---- Profiling: End -----
-# zprof
-# unsetopt XTRACE
-# exec 2>&3 3>&-
+# Prompt last: the p10k theme and ~/.p10k.zsh.
+source $zsh_config/prompt.zsh

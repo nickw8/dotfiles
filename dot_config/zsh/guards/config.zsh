@@ -27,7 +27,18 @@ typeset -ga KUBECTL_GLOBAL_FLAGS_WITH_VALUES
   --as --as-group --as-uid --cache-dir --certificate-authority --client-certificate --client-key
   --cluster --context --kubeconfig --kuberc --namespace --password --profile --request-timeout
   --server --tls-server-name --token --user --username
+  --filename --selector --output --container
 )
 
 typeset -ga KUBECTL_SHORT_FLAGS_WITH_VALUES
-(( ${#KUBECTL_SHORT_FLAGS_WITH_VALUES} )) || KUBECTL_SHORT_FLAGS_WITH_VALUES=(-n -s -u)
+(( ${#KUBECTL_SHORT_FLAGS_WITH_VALUES} )) || KUBECTL_SHORT_FLAGS_WITH_VALUES=(-n -s -u -f -l -o -c)
+
+# Liquibase flags whose value is the next word; any other flag is treated as a switch.
+typeset -ga LIQUIBASE_FLAGS_WITH_VALUES
+(( ${#LIQUIBASE_FLAGS_WITH_VALUES} )) || LIQUIBASE_FLAGS_WITH_VALUES=(
+  --changelog-file --changeLogFile --url --username --password --contexts --context-filter
+  --labels --label-filter --defaults-file --defaultsFile --search-path --log-level --log-file
+  --driver --classpath --tag --count --date --reference-url --referenceUrl --output-file
+  --schemas --default-schema-name --liquibase-schema-name --sql-file --changeset-id
+  --changeset-author --changeset-path
+)

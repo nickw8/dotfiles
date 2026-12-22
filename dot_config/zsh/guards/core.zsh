@@ -61,6 +61,15 @@ prod_guard_maybe_confirm() {
 
   [[ "$skip" == "1" ]] && return 0
   prod_guard_action_is_mutating "$tool" "$cmd" "$subcmd" || return 0
+
+  # Unknown target: fail open, but say so (spec D-6).
+  if [[ -z "${target//[[:space:]]/}" ]]; then
+    local action="$cmd"
+    [[ -n "${PROD_MUTATING_SUBACTIONS[$tool:${cmd:l}]:-}" ]] && action+=" $subcmd"
+    print -ru2 -- "prod-guard: target=unknown for $tool $action"
+    return 0
+  fi
+
   is_prod_target "$target" || return 0
 
   confirm_prod "$summary" || {

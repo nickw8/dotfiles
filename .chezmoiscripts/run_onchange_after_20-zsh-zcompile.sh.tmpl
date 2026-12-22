@@ -1,0 +1,24 @@
+#!/usr/bin/env zsh
+# zcompile the zsh plugins and config at apply time (spec D-17). Nothing compiles at
+# startup, and zsh loads a .zwc only when it is newer than its source, so a hand edit to a
+# module takes effect at once (from the next second: zsh compares whole-second mtimes);
+# the next apply recompiles it.
+#
+# chezmoi re-runs this whenever the hash below changes: a plugin pin or a zsh source.
+{{- $src := .chezmoi.sourceDir }}
+{{- $files := list (joinPath $src ".chezmoiexternal.toml") (joinPath $src "dot_zshrc") (joinPath $src "dot_p10k.zsh") }}
+{{- $files = concat $files (glob (joinPath $src "dot_config/zsh/*.zsh")) (glob (joinPath $src "dot_config/zsh/guards/*.zsh")) }}
+{{- $all := "" }}
+{{- range $files }}{{ $all = print $all (include .) }}{{ end }}
+# sources: {{ $all | sha256sum }}
+
+setopt extended_glob null_glob
+local f
+local -i n=0
+# -U: no alias expansion at compile time; aliases from this shell would leak into the code.
+for f in ${XDG_DATA_HOME:-$HOME/.local/share}/zsh/plugins/**/*.(zsh|zsh-theme)(.) \
+         ${XDG_CONFIG_HOME:-$HOME/.config}/zsh/{,guards/}*.zsh(.) ~/.zshrc(.) ~/.p10k.zsh(.); do
+  # A file that will not compile still loads from source, so warn and go on.
+  if zcompile -U -- $f 2>/dev/null; then (( ++n )); else print -ru2 -- "zsh-zcompile: skipped $f"; fi
+done
+print -r -- "zsh-zcompile: compiled $n files"
