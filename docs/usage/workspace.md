@@ -49,11 +49,12 @@ One of each per tab, toggled by the same key: press to show, press again to hide
 | key | float | |
 |---|---|---|
 | `ctrl+a>p` | `scratch` shell | keeps running while hidden |
-| `ctrl+a>e` | `edit`: nvim | closes when nvim exits |
+| `ctrl+a>e` | `edit`: nvim on `~/projects/notes.md`, root `$HOME` | closes when nvim exits |
 | `ctrl+a>g` | `git`: LazyGit | closes when lazygit exits |
 
-Each opens in the workspace root. Plain `nvim` in a worktree's root reloads that worktree's
-last editor session (persistence.nvim; `nvim <file>` does not).
+`scratch` and `git` open in the workspace root; `edit` always opens the notes file from
+`$HOME`, so navigate from there. Plain `nvim` in a worktree's root reloads that
+worktree's last editor session (persistence.nvim; `nvim <file>` does not).
 
 ## Agents
 
@@ -108,7 +109,8 @@ The end-to-end walkthrough, by keyboard. Tick each once (AC-23):
 - [ ] Two tasks in one repo run side by side; `ctrl+a>v` and `ctrl+a>c` in each open in
       its own worktree, also after `cd sub`.
 - [ ] `ctrl+a>p` three times: one scratch shell, same state, workspace root.
-- [ ] `ctrl+a>e` and `ctrl+a>g` open in the worktree from `<worktree>/sub`.
+- [ ] `ctrl+a>g` opens in the worktree from `<worktree>/sub`; `ctrl+a>e` opens
+      `~/projects/notes.md` from `$HOME`.
 - [ ] Plain `nvim` in each of two worktrees reloads only its own session.
 - [ ] Plan, execute, `ctrl+a>t`: the session takes the task's name, and the picker's task
       entry switches to it.

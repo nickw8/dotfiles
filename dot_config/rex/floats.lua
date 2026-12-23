@@ -1,8 +1,9 @@
 -- floats.lua — per-tab floating tools (spec D-8): scratch shell, quick nvim, LazyGit.
 -- One toggle: find the active window's float by its block label; minimize or restore it,
--- else create it in the workspace root (root.lua). Bound in keys.lua.
+-- else create it in dir, or the workspace root (root.lua) when dir is nil. Bound in keys.lua.
 
 local root = require("root")
+local home = os.getenv("HOME") or ""
 
 local function active_window(view)
 	for _, w in ipairs(view.windows or {}) do
@@ -24,7 +25,7 @@ local function find(window, label)
 	end
 end
 
-local function toggle(label, argv)
+local function toggle(label, argv, dir)
 	return function(ctx)
 		local view = root.check(rex.session.view({ session_id = ctx.session_id }))
 		local window = active_window(view)
@@ -46,11 +47,11 @@ local function toggle(label, argv)
 			window_id = window.window_id,
 			bounds = { 0.1, 0.1, 0.8, 0.8 },
 			focus = true,
-			layout = root.shell(root.root(ctx), label, argv),
+			layout = root.shell(dir or root.root(ctx), label, argv),
 		}))
 	end
 end
 
 rex.action({ name = "ws_float_scratch", title = "Toggle Scratch Shell", category = "Workspace", run = toggle("scratch") })
-rex.action({ name = "ws_float_edit", title = "Toggle Quick Neovim", category = "Workspace", run = toggle("edit", { "nvim" }) })
+rex.action({ name = "ws_float_edit", title = "Toggle Quick Neovim", category = "Workspace", run = toggle("edit", { "nvim", home .. "/projects/notes.md" }, home) })
 rex.action({ name = "ws_float_git", title = "Toggle LazyGit", category = "Workspace", run = toggle("git", { "lazygit" }) })

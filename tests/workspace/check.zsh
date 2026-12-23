@@ -688,13 +688,15 @@ case_live-scratch() {
   live_end
 }
 
-# AC-9. Quick nvim and LazyGit open in the worktree root, not the pane's subdirectory.
+# AC-9. LazyGit opens in the worktree root, not the pane's subdirectory; quick nvim opens
+# ~/projects/notes.md from $HOME.
 case_live-floats() {
   live_init; live_fixture
   local dir=$LIVE_FIX/a/.claude/worktrees/t1
   local -a reply
   live_new wsmtest-floats -c $dir/sub || { fail "live-floats: rex new"; return }
   local s=$reply[1] b=$reply[2] f fb
+  local -A want=(edit $HOME git $dir)
   live_wait $s $b cwd $dir/sub >/dev/null
   for f in edit:nvim git:lazygit; do
     live_do ws_float_${f%:*} $s $b
@@ -702,7 +704,7 @@ case_live-floats() {
       '[.windows[0].layers[] | select(.kind != "tiled") | .blocks[] | select(.label == $l)][0].block_id // empty')
     [[ -n $fb ]] || { fail "live-floats: no ${f%:*} layer"; continue }
     assert_eq "live-floats: ${f%:*} runs ${f#*:}" ${f#*:} "$(live_wait $s $fb name ${f#*:})"
-    assert_eq "live-floats: ${f%:*} cwd is the worktree" $dir "$(live_proc $s $fb cwd)"
+    assert_eq "live-floats: ${f%:*} cwd" $want[${f%:*}] "$(live_proc $s $fb cwd)"
   done
   live_end
 }
