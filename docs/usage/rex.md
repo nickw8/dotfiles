@@ -16,6 +16,7 @@ follow common tmux `C-a` layouts. Why a prefix: [ADR 0001](../adr/0001-workspace
 | `ctrl+a>r` | project scripts (`sesh scripts`) |
 | `ctrl+a>t` | adopt task: rename this session to its worktree's name |
 | `ctrl+a>a` | Change Session: centered, searchable session switcher |
+| `ctrl+a>x` | Close Session (Rex's Undo Close reopens it) |
 | `ctrl+a>p` / `e` / `g` | toggle the scratch shell / nvim / LazyGit float |
 | `ctrl+a>v` / `s` | split right / down, in the workspace root |
 | `ctrl+a>c` | new tab, in the workspace root |

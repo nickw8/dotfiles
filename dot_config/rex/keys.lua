@@ -47,6 +47,8 @@ rex.bind(P .. "t", "ws_adopt_task")
 -- Agents and help.
 -- Change Session: Rex's centered, searchable session switcher; the Activity sidebar stays on cmd+.
 rex.bind(P .. "a", "session.switch")
+-- Close Session; session.undo_close reopens it.
+rex.bind(P .. "x", "session.close")
 rex.bind(P .. "shift+/", "client.key_hints.show")
 
 -- Panes and tabs.

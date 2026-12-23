@@ -101,7 +101,7 @@ case_rex() {
   diff -r $SB_HOME/.config/rex ~/.config/rex >/dev/null &&
     ok "rex: live config is the render" || fail "rex: live ~/.config/rex differs from the render (chezmoi apply)"
   local km=$(rex keymap --json) k
-  for k in o b a p e g r h j k l v s shift+h shift+j shift+k shift+l z c n shift+n \
+  for k in o b a x p e g r h j k l v s shift+h shift+j shift+k shift+l z c n shift+n \
     '[' shift+/ t ctrl+a; do
     [[ -n $(jq -r --arg k $k '.bindings[] | select(.keys == ["ctrl+a", $k]) | .action' <<<$km) ]] &&
       ok "rex: ctrl+a>$k bound" || fail "rex: ctrl+a>$k bound"
