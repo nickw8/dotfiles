@@ -38,7 +38,9 @@ parse or start.
 
 ## Key bindings
 
-Set once in `dot_config/zsh/keys.zsh`, the same in emacs (`main`) and vi insert mode.
+Set once in `dot_config/zsh/keys.zsh`, the same in `main` and `viins`. `EDITOR=nvim`
+(`dot_zshenv`) makes zsh link `main` to `viins`, so the prompt is in vi insert mode: Esc
+switches to vi command mode, and `i` or `a` goes back to typing.
 
 | key | widget | what it does |
 |---|---|---|
@@ -51,6 +53,9 @@ Set once in `dot_config/zsh/keys.zsh`, the same in emacs (`main`) and vi insert 
 | `^_` | `autosuggest-execute` | Ctrl-/: accept the suggestion and run it |
 | `^I` | `fzf-tab-complete` | Tab: complete in the fzf-tab picker |
 | `\e\e` | `sudo-command-line` | Esc Esc: put `sudo` in front of the line |
+
+Esc Esc only works when both arrive within 10 ms (`KEYTIMEOUT=1` in `options.zsh`).
+Typed by hand they usually don't, and the first Esc switches to command mode instead.
 
 In the plain zsh completion menu, `^o` accepts the entry and opens the next completion.
 

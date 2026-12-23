@@ -10,9 +10,11 @@ puts mise's shims dir on PATH. Interactive shells run `mise activate zsh` on top
 
 ## Day to day
 
-- **Add a tool everywhere:** add it to `dot_config/mise/config.toml.tmpl`, then
-  `chezmoi apply` (runs `mise install`). `mise use -g <tool>` works too, but chezmoi
-  overwrites it on the next apply unless you copy it into the source.
+- **Add a tool everywhere:** add it to `dot_config/mise/config.toml.tmpl`, then run
+  `chezmoi apply` and `mise install`. `chezmoi apply` only writes the config: it runs
+  `mise install` once, on a new machine (`run_once_02_install_mise.sh.tmpl`).
+  `mise use -g <tool>` works too, but chezmoi overwrites it on the next apply unless you
+  copy it into the source.
 - **Pin a version in a project:** `mise use <tool>@<version>` in that directory writes
   its `mise.toml`.
 - **What's active here:** `mise ls --current`; where a binary comes from: `mise which <tool>`.
