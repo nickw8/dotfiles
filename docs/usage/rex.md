@@ -24,7 +24,7 @@ follow common tmux `C-a` layouts. Why a prefix: [ADR 0001](../adr/0001-workspace
 | `ctrl+a>h/j/k/l` | focus the pane left / down / up / right |
 | `ctrl+a>shift+h/j/k/l` | resize mode: `h/j/k/l` repeat, `Esc` or `Enter` leaves |
 | `ctrl+a>z` | zoom the pane |
-| `ctrl+a>[` | copy mode (vi keys) |
+| `ctrl+a>y` / `[` | copy mode (vi keys) |
 | `ctrl+a>?` | key hints |
 | `ctrl+a>ctrl+a` | send a literal Ctrl+A to the program |
 

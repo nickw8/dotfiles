@@ -60,6 +60,7 @@ rex.bind(P .. "z", "pane.zoom")
 rex.bind(P .. "n", "client.tab.next")
 rex.bind(P .. "shift+n", "client.tab.previous")
 rex.bind(P .. "[", "pane.copy_mode.enter")
+rex.bind(P .. "y", "pane.copy_mode.enter")
 
 -- Resize: prefix + H/J/K/L enters a mode where h/j/k/l repeat; Escape or Enter leaves it.
 rex.mode("resize", { exclusive = true })
