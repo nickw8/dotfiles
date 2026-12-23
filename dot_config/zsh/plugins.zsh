@@ -1,5 +1,15 @@
 # Plugins and tool integrations, in load order (dot_zshrc). Each is one named file.
 
+# One picker look, defined once, for fzf-tab and zoxide's `cd x<Space><Tab>`: zoxide's own.
+# fzf-tab appends fzf-flags last, so they override its computed --height.
+_picker_look=(--layout=reverse --border=sharp --height=45% --info=inline)
+zstyle ':fzf-tab:*' fzf-flags $_picker_look '--header=↑↓ move · Enter select · / select and continue · F1/F2 group'
+# _ZO_FZF_OPTS replaces all of zoxide's fzf flags, so it restates its 0.11.0 defaults.
+export _ZO_FZF_OPTS="$_picker_look --exact --no-sort --cycle --keep-right --exit-0 --tabstop=1 \
+--bind=ctrl-z:ignore,btab:up,tab:down --preview='\command -p ls -Cp {2..}' --preview-window=down,30%,sharp \
+--header='Tab/↑↓ move · Enter cd · Esc cancel'"
+unset _picker_look
+
 # fzf-tab: after compinit, before anything that wraps widgets.
 source $zsh_plugins/fzf-tab/fzf-tab.plugin.zsh
 

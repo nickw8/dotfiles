@@ -3,6 +3,8 @@
 # Usage: zsh tests/zsh/widgets.test.zsh [case...]
 #   bindings — AC-15: binding ownership matrix in main and viins, all set in keys.zsh
 #   history  — AC-16: native history persists; autosuggestions never ask atuin per key
+#   tab      — AC-23: a Tab press reaches fzf through fzf-tab
+#   picker   — fzf-tab and zoxide share one look, each with its hint header
 source ${0:A:h}/lib.zsh
 sb_render >/dev/null
 sb_vendors || { fail "sb_vendors"; t_done }
@@ -92,6 +94,50 @@ case_tab() {
   else fail "Tab on 'ls /usr/' runs fzf" "0 fzf calls"; fi
   sed -i.bak '$d' $SB_HOME/.config/zsh/keys.zsh
   rm -f $SB_HOME/bin/fzf
+}
+
+# picker — AC-2, AC-3: fzf-tab (`cd <Tab>`) and zoxide (`cd x<Space><Tab>`) hand a mock fzf
+# the one shared look, each its own hint header; zoxide also keeps its own defaults.
+case_picker() {
+  local log=$SB/fzf.log
+  local -a reply look=(--layout=reverse --border=sharp --height=45% --info=inline)
+  mkdir -p $SB_HOME/bin $SB_HOME/zzpick
+  ln -sf $MOCK_BIN/_mock $SB_HOME/bin/fzf
+  print -r -- '_zz_mock_first() { path=($HOME/bin $path) }; precmd_functions+=(_zz_mock_first)' \
+    >> $SB_HOME/.config/zsh/keys.zsh
+  sb_cmd MOCK_LOG=$log -- zsh -i
+  PTY_DELAY=0.5 pty_run $'\x15cd \t\x15cd zzpick \t\x15exit' $reply >/dev/null 2>&1
+  sed -i.bak '$d' $SB_HOME/.config/zsh/keys.zsh
+  rm -f $SB_HOME/bin/fzf
+
+  local tab=${(M)${(f)"$(<$log)"}:#fzf *--expect*} zo=${(M)${(f)"$(<$log)"}:#*--exact*}
+  local -A want=(
+    fzf-tab "$look --header=↑↓ move · Enter select · / select and continue · F1/F2 group"
+    zoxide  "$look --exact --no-sort --cycle --keep-right --exit-0 --tabstop=1 --bind=ctrl-z:ignore,btab:up,tab:down --preview=\\command -p ls -Cp {2..} --preview-window=down,30%,sharp --header=Tab/↑↓ move · Enter cd · Esc cancel"
+  )
+  local name flag line
+  for name in fzf-tab zoxide; do
+    [[ $name == fzf-tab ]] && line=$tab || line=$zo
+    if [[ -z $line ]]; then fail "$name: runs fzf" "no call in log"; continue; fi
+    # fzf-tab passes argv; zoxide passes FZF_DEFAULT_OPTS, which the mock logs unparsed.
+    [[ $name == zoxide ]] && line=${line//\'/}
+    for flag in $look; do
+      [[ $line == *[\ =]"$flag"* ]] || fail "$name: $flag" "missing from [$line]"
+    done
+    [[ $line == *"${want[$name]#$look }"* ]] && ok "$name: shared look, own flags and hint" \
+      || fail "$name: own flags and hint" "[${want[$name]#$look }] not in [$line]"
+  done
+
+  # AC-3: the look is defined once; no other deployed file sets it for either picker.
+  local f hits=()
+  for flag in $look; do
+    (( $(grep -cF -- $flag $SB_HOME/.config/zsh/plugins.zsh) == 1 )) || hits+="plugins.zsh:$flag"
+  done
+  for f in $SB_HOME/{.zshenv,.zprofile,.zshrc} $SB_HOME/.config/zsh/**/*.zsh(N); do
+    [[ $f == */plugins.zsh || $f == */vendors/* ]] && continue
+    grep -qE -- '--(border|height|layout)' $f && hits+=${f#$SB_HOME/}
+  done
+  assert_eq "picker look is defined once, in plugins.zsh" "" "${hits[*]}"
 }
 
 t_run ${@:-bindings}

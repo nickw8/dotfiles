@@ -4,6 +4,8 @@
 name=${0##*/}
 # One write per line: piped mocks (kustomize | kubectl) log concurrently.
 line=$name; for a in "$@"; do line="$line $a"; done
+# Pickers take flags from the environment too (zoxide: _ZO_FZF_OPTS becomes FZF_DEFAULT_OPTS).
+[ -n "$FZF_DEFAULT_OPTS" ] && line="$line FZF_DEFAULT_OPTS=$FZF_DEFAULT_OPTS"
 printf '%s\n' "$line" >>"${MOCK_LOG:-/dev/null}"
 case "$name $*" in
   *"config current-context"*) [ -n "$MOCK_KUBE_CONTEXT" ] && printf '%s\n' "$MOCK_KUBE_CONTEXT" ;;
