@@ -162,22 +162,25 @@ zsh_parse() {
 # ANSWER is typed one key at a time after a 1 s start-up wait, so zle sees each keystroke.
 pty_run() {
   local answer=$1; shift
-  local -a cmd
-  if [[ $OSTYPE == darwin* ]]; then cmd=(script -q /dev/null "$@")
-  else cmd=(script -qec "${(j: :)${(q)@}}" /dev/null); fi
-  $cmd < <(pty_feed $answer; sleep 3) | tr -d '\r'
+  local -a reply; pty_script "$@"
+  $reply < <(pty_feed $answer; sleep 3) | tr -d '\r'
+}
+# pty_script CMD... — sets reply to the `script` argv that runs CMD on a pseudo-terminal
+# (BSD and util-linux `script` take the command differently).
+pty_script() {
+  if [[ $OSTYPE == darwin* ]]; then reply=(script -q /dev/null "$@")
+  else reply=(script -qec "${(j: :)${(q)@}}" /dev/null); fi
 }
 # pty_keys DELAY KEY... -- CMD... — pty_run, but each KEY is written whole, DELAY seconds
 # apart, after a start-up wait of PTY_START seconds (default 1). An escape sequence is one KEY, so zle never
 # sees it split by a delay longer than KEYTIMEOUT. Empty KEYs are skipped.
 pty_keys() {
   local delay=$1 k; shift
-  local -a keys cmd
+  local -a keys reply
   while (( $# )) && [[ $1 != -- ]]; do keys+=("$1"); shift; done
   shift
-  if [[ $OSTYPE == darwin* ]]; then cmd=(script -q /dev/null "$@")
-  else cmd=(script -qec "${(j: :)${(q)@}}" /dev/null); fi
-  $cmd < <(sleep ${PTY_START:-1}; for k in "${keys[@]}"; do [[ -n $k ]] || continue
+  pty_script "$@"
+  $reply < <(sleep ${PTY_START:-1}; for k in "${keys[@]}"; do [[ -n $k ]] || continue
     print -rn -- "$k"; sleep $delay; done; sleep 3) | tr -d '\r'
 }
 pty_feed() {
