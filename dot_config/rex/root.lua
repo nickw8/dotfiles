@@ -9,7 +9,9 @@ local home = os.getenv("HOME") or ""
 
 -- Rex runs commands without the login shell's PATH.
 M.PATH = home .. "/.local/share/mise/shims:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
-M.SESH = os.getenv("SESH_BIN") or (home .. "/.local/share/mise/shims/sesh")
+-- The one sesh every module runs (init.lua passes it to sesh.lua): SESH_BIN, else mise's pin.
+local sesh_bin = os.getenv("SESH_BIN")
+M.SESH = (sesh_bin and sesh_bin ~= "") and sesh_bin or (home .. "/.local/share/mise/shims/sesh")
 
 -- The focused block's foreground process cwd, or nil.
 function M.cwd(ctx)

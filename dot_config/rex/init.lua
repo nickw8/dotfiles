@@ -5,8 +5,10 @@ require("floats") -- D-8 scratch / nvim / LazyGit floats
 require("task") -- D-20 adopt task
 require("keys") -- D-7 Ctrl+A prefix table
 
--- Sesh: the workspace picker (D-5), with the D-7 keys instead of its Cmd defaults.
+-- Sesh: the workspace picker (D-5), with the D-7 keys instead of its Cmd defaults. bin is
+-- root.SESH, the binary task.lua runs, so both use the mise-pinned sesh.
 require("sesh").setup({
+	bin = require("root").SESH,
 	keys = {
 		picker = "ctrl+a>o",
 		last = "ctrl+a>b",

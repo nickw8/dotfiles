@@ -13,6 +13,28 @@ local function session_ids()
 	return ids
 end
 
+-- The probe: the one session not in before whose only block's shell started in dir.
+-- A session another process opened meanwhile fails that test and is never touched.
+-- ponytail: a concurrent session for the same dir with one shell still passes; Rex's
+-- session.list has no creator to tell them apart.
+local function probe(before, dir)
+	local found
+	for _, s in ipairs(root.check(rex.call("session.list")).sessions or {}) do
+		if not before[s.session_id] then
+			local blocks = root.check(rex.call("session.list_blocks", { session_id = s.session_id })).blocks or {}
+			local p = #blocks == 1
+				and rex.call("block.method", { session_id = s.session_id, block_id = blocks[1].block_id, method = "process" })
+			if p and p.foreground and p.foreground.cwd == dir then
+				if found then
+					error("Adopt task: two new sessions in " .. dir .. "; left both alone", 0)
+				end
+				found = s
+			end
+		end
+	end
+	return found
+end
+
 -- The name `sesh connect` gives dir: create it in the background, read its label, destroy it.
 -- No new session means one already exists for dir (this one, on a second press).
 local function sesh_name(dir)
@@ -24,15 +46,14 @@ local function sesh_name(dir)
 	if not r.ok then
 		error("Adopt task: sesh connect failed: " .. r.stderr, 0)
 	end
-	for _, s in ipairs(root.check(rex.call("session.list")).sessions or {}) do
-		if not before[s.session_id] then
-			-- destroy needs the caller attached; the action's stream is attached only to its own.
-			root.check(rex.call("session.attach", { session_id = s.session_id }))
-			root.check(rex.call("session.destroy", { session_id = s.session_id }))
-			return s.label
-		end
+	local s = probe(before, dir)
+	if s == nil then
+		error("Adopt task: a session for " .. dir .. " already exists", 0)
 	end
-	error("Adopt task: a session for " .. dir .. " already exists", 0)
+	-- destroy needs the caller attached; the action's stream is attached only to its own.
+	root.check(rex.call("session.attach", { session_id = s.session_id }))
+	root.check(rex.call("session.destroy", { session_id = s.session_id }))
+	return s.label
 end
 
 rex.action({
