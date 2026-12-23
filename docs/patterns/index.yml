@@ -40,3 +40,19 @@
   why: one concern per file, a header comment naming its step in dot_zshrc, no wildcard sourcing and no work done at startup beyond setting state
   verify: tests/zsh/docs.test.zsh
   limits: a new module also needs its own `source` line in dot_zshrc, at its place in the sequence, plus a row in zsh-startup.md. A file outside dot_config/zsh/ also needs adding to the zcompile hash list
+
+- concern: rex module
+  doc: docs/architecture/workspace.md
+  status: canonical
+  example: dot_config/rex/floats.lua
+  why: one concern per file under dot_config/rex/, a header comment naming its spec decision, the workspace root taken from root.lua (never stored), actions defined here and bound only in keys.lua
+  verify: tests/workspace/check.zsh
+  limits: a new module needs a require line in init.lua, before keys.lua if keys.lua binds its actions, and a row in docs/architecture/workspace.md. A new prefix key also goes in the docs/usage/rex.md table and the `rex` case of check.zsh
+
+- concern: sesh source
+  doc: docs/architecture/workspace.md
+  status: canonical
+  example: dot_config/sesh/executable_dirs
+  why: discovery is one frecency list_command printing scored paths, so every row goes through Sesh's native namer; fixed-depth globs, no git call, missing dirs skipped
+  verify: tests/workspace/check.zsh
+  limits: a new kind of workspace dir is another glob line here, not a `[[source]]` block. Its names come from `[[name_substitution]]` rules in dot_config/sesh/sesh.toml.tmpl, and the `discovery` and `bench` cases must still pass

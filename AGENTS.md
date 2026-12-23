@@ -31,6 +31,15 @@ aborts the apply on failure, so a config that doesn't parse never reaches `$HOME
 
 How startup works: `docs/architecture/zsh-startup.md`. The suite: `zsh tests/zsh/run.zsh`.
 
+## Workspace (Rex + Sesh)
+
+Using it: `docs/usage/workspace.md` (workflow, restore, rollback) and `docs/usage/rex.md`
+(keys, app settings). Design: `docs/architecture/workspace.md`. The suite:
+`zsh tests/workspace/check.zsh <case…>`; verify runs the offline cases.
+
+Follow-up, not built: a tmux config for coworkers, reusing the Ctrl+A letters
+(`docs/adr/0001-workspace-keymap.md`).
+
 ## zsh follow-ups
 
 Not built yet, from the zsh-performance-architecture work:

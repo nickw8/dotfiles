@@ -20,6 +20,13 @@ entry without one is a complaint. A real trigger names an event: the next time t
 service needs a second consumer, the next schema change to that table, the next outage
 caused by it.
 
+## Register
+
+| Debt | Cost of living with it | Cost of fixing it | Trigger |
+|---|---|---|---|
+| Rex auto-update: Rex is unpinned (auto-update on, accepted risk). An update can break `~/.config/rex` or restart the server, ending running programs | a broken config is noticed at the next verify (`rex config check` in `30-workspace`) or by hand; recovery means reinstalling the last known-good build recorded in `docs/usage/rex.md` | small: turn off `SUAutomaticallyUpdate` in the preferences plist and upgrade by hand | a Rex update breaks the config, or Rex ships a pinnable install |
+| Clipboard read access: terminal clipboard read is `allow` (accepted risk). Any program in a pane can read the clipboard without a prompt | a hostile or careless program, or a script run in a pane, sees whatever was copied, including secrets | one key in the preferences plist (`Workspace.terminalClipboardReadAccess`); programs that read the clipboard through the terminal then prompt or fail | a secret leaks through it, or a pane starts running untrusted code routinely |
+
 ## Not debt
 
 - A thing you would write differently today, that works and nobody touches. That is
