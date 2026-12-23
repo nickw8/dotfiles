@@ -15,12 +15,16 @@ end
 
 -- The probe: the one session not in before whose only block's shell started in dir.
 -- A session another process opened meanwhile fails that test and is never touched.
+-- Also returns whether any new session exists, so the caller knows to keep waiting.
 -- ponytail: a concurrent session for the same dir with one shell still passes; Rex's
 -- session.list has no creator to tell them apart.
 local function probe(before, dir)
-	local found
+	local found, any
 	for _, s in ipairs(root.check(rex.call("session.list")).sessions or {}) do
 		if not before[s.session_id] then
+			any = true
+			-- Rex answers list_blocks, block.method and destroy only for an attached stream.
+			root.check(rex.call("session.attach", { session_id = s.session_id }))
 			local blocks = root.check(rex.call("session.list_blocks", { session_id = s.session_id })).blocks or {}
 			local p = #blocks == 1
 				and rex.call("block.method", { session_id = s.session_id, block_id = blocks[1].block_id, method = "process" })
@@ -32,7 +36,20 @@ local function probe(before, dir)
 			end
 		end
 	end
-	return found
+	return found, any
+end
+
+-- The probe's shell starts after `sesh connect` returns: its foreground is `login` until
+-- zsh has started in dir, so wait for it. No new session at all means none was created.
+local function await_probe(before, dir)
+	for _ = 1, 50 do
+		local s, any = probe(before, dir)
+		if s or not any then
+			return s
+		end
+		rex.exec({ "/bin/sleep", "0.1" }, { timeout = 2 })
+	end
+	error("Adopt task: the probe session never started in " .. dir .. "; left it alone", 0)
 end
 
 -- The name `sesh connect` gives dir: create it in the background, read its label, destroy it.
@@ -46,12 +63,10 @@ local function sesh_name(dir)
 	if not r.ok then
 		error("Adopt task: sesh connect failed: " .. r.stderr, 0)
 	end
-	local s = probe(before, dir)
+	local s = await_probe(before, dir)
 	if s == nil then
 		error("Adopt task: a session for " .. dir .. " already exists", 0)
 	end
-	-- destroy needs the caller attached; the action's stream is attached only to its own.
-	root.check(rex.call("session.attach", { session_id = s.session_id }))
 	root.check(rex.call("session.destroy", { session_id = s.session_id }))
 	return s.label
 end
