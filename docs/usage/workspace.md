@@ -22,6 +22,8 @@ tabs, panes, floats and agents. Keys: [rex.md](rex.md). Design and ownership:
 
 **Task lifecycle** (engineer-claude):
 
+![Task lifecycle and adopt: plan, execute, ctrl+a>t probes Sesh for the name and renames the session; close, then /project:done](../architecture/diagrams/workspace-2.png)
+
 1. Pick the repo (`ctrl+a>o`) and run `/project:plan`.
 2. `/clear`, then `/project:execute <task>`. It creates the worktree, which the picker now
    lists.

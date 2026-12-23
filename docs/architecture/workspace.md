@@ -32,6 +32,13 @@ CLI, daemon, registry or session-ID store.
 
 ## Discovery
 
+![Discovery and connect: zoxide and ~/projects feed Sesh's list command, chezmoi renders the name rules from the registry, the picker connects a Rex session, and root.lua derives the workspace root](diagrams/workspace-1.png)
+
+The diagrams here come from `docs/architecture/diagrams/workspace.drawio`, which you can
+edit in draw.io. After an edit, re-export the PNGs with
+`uv run ~/.claude/skills/diagram/scripts/drawio.py export docs/architecture/diagrams/workspace.drawio --png-dir docs/architecture/diagrams`
+and delete the PDF it writes beside the file.
+
 Sesh's single `[frecency] list_command` runs `~/.config/sesh/dirs`. It prints zoxide's
 ranked list, then every `~/projects/{*,*/*}` repo and `.claude/worktrees/*` worktree at
 score 0, each path once. Fixed-depth globs only: no git call, no `**`, missing dirs
@@ -51,6 +58,8 @@ block's process cwd, then `git -C <cwd> rev-parse --show-toplevel` (the worktree
 worktree), falling back to the cwd outside a repo. Nothing is stored. Ceiling: a pane
 that `cd`s into another repo moves the root with it. Upgrade path: read the root from Rex
 session metadata if Rex adds it.
+
+![Task lifecycle and adopt: plan, execute, ctrl+a>t probes Sesh for the name and renames the session; close, then /project:done](diagrams/workspace-2.png)
 
 **Adopt** (`task.lua`) gets the name from Sesh itself: it runs `sesh connect --background`
 on the root, takes the one new session's label, destroys that probe session, and renames
