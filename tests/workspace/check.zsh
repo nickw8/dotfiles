@@ -169,7 +169,8 @@ case_registry() {
     "$(count_lines "$(ws_names)" "~/projects/g/infrastructure")"
 }
 
-# AC-5. `sesh list` median over 10 runs on this machine's real data.
+# AC-5. `sesh list` median over 10 runs on this machine's real data. A timing budget, so
+# run by hand, never in verify: load on the machine makes it flaky.
 case_bench() {
   zmodload zsh/datetime
   local -a ms
@@ -220,11 +221,20 @@ case_nvim() {
   nv $t2 $SB/b2 -c 'doautocmd UIEnter' -c $bufs
   assert_eq "nvim: plain nvim in t1 restores f1" f1 "$(<$SB/b1)"
   assert_eq "nvim: plain nvim in t2 loads nothing from t1" "" "$(<$SB/b2)"
+  # The guards: a file argument, or a cwd that is not a git root, restores nothing.
+  print y >| $t1/f2
+  nv $t1 $SB/b3 f2 -c 'doautocmd UIEnter' -c $bufs
+  assert_eq "nvim: nvim FILE in t1 opens only FILE" f2 "$(<$SB/b3)"
+  local plain=$SB/plain
+  mkdir -p $plain && print z >| $plain/p1
+  nv $plain $SB/x p1 -c 'lua require("persistence").save()' -c 'qa!'
+  nv $plain $SB/b4 -c 'doautocmd UIEnter' -c $bufs
+  assert_eq "nvim: plain nvim outside git restores nothing" "" "$(<$SB/b4)"
 }
 
-# AC-11. Startup budget, theme and extras unchanged.
-case_nvim-preserve() {
-  ws_sandbox; ws_render >/dev/null || { fail "nvim-preserve: render"; return }
+# AC-11. Startup budget (median of 10). A timing budget like bench: by hand, not verify.
+case_nvim-startup() {
+  ws_sandbox; ws_render >/dev/null || { fail "nvim-startup: render"; return }
   local -a ms
   local i
   nv $SB $SB/warm +'qa!'
@@ -233,8 +243,13 @@ case_nvim-preserve() {
     ms+=$(awk '/NVIM STARTED/ { t = $1 } END { print t + 0 }' $SB/st$i)
   done
   local med=${${(n)ms}[6]}
-  (( med <= 22 )) && ok "nvim-preserve: startup median $med ms <= 22" ||
-    fail "nvim-preserve: startup median $med ms > 22"
+  (( med <= 22 )) && ok "nvim-startup: median $med ms <= 22" ||
+    fail "nvim-startup: median $med ms > 22"
+}
+
+# AC-11. Theme and extras unchanged.
+case_nvim-preserve() {
+  ws_sandbox; ws_render >/dev/null || { fail "nvim-preserve: render"; return }
   nv $SB $SB/cn -c 'lua vim.fn.writefile({vim.g.colors_name or ""}, vim.env.OUT)' -c 'qa!'
   assert_eq "nvim-preserve: theme" github_dark_high_contrast "$(<$SB/cn)"
   git -C $REPO diff --quiet main -- dot_config/nvim/lazyvim.json &&
@@ -310,9 +325,15 @@ case_defaults() {
     cmp -s <(plutil -extract $e xml1 -o - $plist) <(plutil -extract $e xml1 -o - $SB/after.plist) || bad+=$k
   done
   assert_eq "defaults: all ${#keys} keys written with the source value" "" "$bad"
-  $REPO/scripts/rex-defaults-capture >/dev/null
-  git -C $REPO diff --quiet -- $plist && ok "defaults: capture changes nothing" ||
-    fail "defaults: live Rex preferences differ from the source (git diff $plist)"
+  # Capture into the sandbox, never over the tracked plist. A Rex that never ran has no
+  # domain: capture fails, or writes no keys, and the cmp fails.
+  if REX_DEFAULTS_OUT=$SB/captured.plist $REPO/scripts/rex-defaults-capture >/dev/null 2>&1; then
+    cmp -s $plist $SB/captured.plist && ok "defaults: live Rex preferences match the source" ||
+      fail "defaults: live Rex preferences differ from the source" \
+        "diff $plist $SB/captured.plist; run scripts/rex-defaults-capture to take them"
+  else
+    fail "defaults: capture failed (has Rex run on this machine?)"
+  fi
 }
 
 # AC-21. The docs carry the sections and rows the spec names.

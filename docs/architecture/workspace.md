@@ -83,4 +83,6 @@ engineer-claude checkpoint.
 ## Tests
 
 `tests/workspace/check.zsh <case…>`. `scripts/verify.d/30-workspace.sh` runs the offline
-cases (sandbox HOME render); the `live-*` cases need a running Rex and are run by hand.
+cases (sandbox HOME render); the `live-*` cases need a running Rex and are run by hand,
+and so do the timing budgets `bench` (AC-5) and `nvim-startup` (AC-11), which machine load
+makes flaky.

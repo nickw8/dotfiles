@@ -10,7 +10,8 @@
 set -euo pipefail
 
 domain=com.superlogical.rex
-out="$(cd "$(dirname "$0")/.." && pwd)/.chezmoitemplates/rex-defaults.plist"
+# REX_DEFAULTS_OUT redirects the write (tests/workspace/check.zsh defaults); default: the source.
+out="${REX_DEFAULTS_OUT:-$(cd "$(dirname "$0")/.." && pwd)/.chezmoitemplates/rex-defaults.plist}"
 
 allow=(
   # appearance
