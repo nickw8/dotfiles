@@ -167,6 +167,19 @@ pty_run() {
   else cmd=(script -qec "${(j: :)${(q)@}}" /dev/null); fi
   $cmd < <(pty_feed $answer; sleep 3) | tr -d '\r'
 }
+# pty_keys DELAY KEY... -- CMD... — pty_run, but each KEY is written whole, DELAY seconds
+# apart, after a start-up wait of PTY_START seconds (default 1). An escape sequence is one KEY, so zle never
+# sees it split by a delay longer than KEYTIMEOUT. Empty KEYs are skipped.
+pty_keys() {
+  local delay=$1 k; shift
+  local -a keys cmd
+  while (( $# )) && [[ $1 != -- ]]; do keys+=("$1"); shift; done
+  shift
+  if [[ $OSTYPE == darwin* ]]; then cmd=(script -q /dev/null "$@")
+  else cmd=(script -qec "${(j: :)${(q)@}}" /dev/null); fi
+  $cmd < <(sleep ${PTY_START:-1}; for k in "${keys[@]}"; do [[ -n $k ]] || continue
+    print -rn -- "$k"; sleep $delay; done; sleep 3) | tr -d '\r'
+}
 pty_feed() {
   if [[ -z ${PTY_DELAY-} ]]; then print -r -- $1; return; fi
   local i

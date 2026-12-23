@@ -9,6 +9,8 @@ line=$name; for a in "$@"; do line="$line $a"; done
 printf '%s\n' "$line" >>"${MOCK_LOG:-/dev/null}"
 case "$name $*" in
   *"config current-context"*) [ -n "$MOCK_KUBE_CONTEXT" ] && printf '%s\n' "$MOCK_KUBE_CONTEXT" ;;
+  # atuin's search widget reads the pick from stderr (atuin init zsh: 3>&1 1>&2 2>&3).
+  "atuin search"*" -i") [ -n "$MOCK_ATUIN_PICK" ] && printf '%s\n' "$MOCK_ATUIN_PICK" >&2 ;;
   *"workspace show"*) [ -n "$MOCK_TF_WORKSPACE" ] && printf '%s\n' "$MOCK_TF_WORKSPACE" ;;
 esac
 exit 0

@@ -5,6 +5,7 @@
 #   history  — AC-16: native history persists; autosuggestions never ask atuin per key
 #   tab      — AC-23: a Tab press reaches fzf through fzf-tab
 #   picker   — fzf-tab and zoxide share one look, each with its hint header
+#   autosuggest — AC-1: the suggestion is right after every bound widget, main and viins
 source ${0:A:h}/lib.zsh
 sb_render >/dev/null
 sb_vendors || { fail "sb_vendors"; t_done }
@@ -138,6 +139,68 @@ case_picker() {
     grep -qE -- '--(border|height|layout)' $f && hits+=${f#$SB_HOME/}
   done
   assert_eq "picker look is defined once, in plugins.zsh" "" "${hits[*]}"
+}
+
+# autosuggest — AC-1: every bound widget leaves the suggestion right, in a PTY, in main
+# (emacs) and viins. Expected values follow zsh-autosuggestions' own widget lists (CLEAR,
+# ACCEPT, modify for the rest) and BUFFER_MAX_SIZE=50. A probe widget on ^X^P logs
+# "BUFFER|POSTDISPLAY"; it is on the IGNORE list, so autosuggestions leaves it unwrapped
+# and it sees the live suggestion. preexec logs "exec|<command>" for the executing rows.
+case_autosuggest() {
+  local log=$SB/probe.log hist=$SB_HOME/.local/state/zsh/history
+  local pad= ; local long="echo zzlong-${(l:58::a:)pad}" P=$'\x18\x10' U=$'\x15'
+  local -a reply
+  mkdir -p $SB_HOME/bin $SB_HOME/zzuniq-dir ${hist:h}
+  ln -sf $MOCK_BIN/_mock $SB_HOME/bin/atuin
+  ln -sf $MOCK_BIN/_mock $SB_HOME/bin/fzf
+  # Most recent last: the history strategy suggests the newest match. Re-seeded per run,
+  # since a run's own `echo zz-` would then be the newest (empty) match.
+  local -a seed=(": 1700000001:0;ls -la --color" ": 1700000002:0;ls ~/zzuniq-dir/deep"
+    ": 1700000003:0;sudo echo zz-again" ": 1700000004:0;$long" ": 1700000005:0;echo zz-hello-world")
+  cp $SB_HOME/.config/zsh/keys.zsh $SB/keys.zsh.orig
+  print -r -- '_zz_mock_first() { path=($HOME/bin $path) }; precmd_functions+=(_zz_mock_first)
+zz-probe() { print -r -- "$BUFFER|$POSTDISPLAY" >> $ZZ_LOG }
+zle -N zz-probe
+ZSH_AUTOSUGGEST_IGNORE_WIDGETS+=(zz-probe)
+bindkey -M main "^X^P" zz-probe; bindkey -M viins "^X^P" zz-probe
+_zz_exec() { print -r -- "exec|$1" >> $ZZ_LOG }; preexec_functions+=(_zz_exec)' \
+    >> $SB_HOME/.config/zsh/keys.zsh
+
+  # row: name, text typed after ^U, then one key (each written whole), expected probe line.
+  local -a rows=(
+    'shows the suggestion'       'echo zz-' ''                      'echo zz-|hello-world'
+    '^  accepts it'              'echo zz-' $'\x00'                 'echo zz-hello-world|'
+    'Right arrow accepts it'     'echo zz-' $'\e[C'                 'echo zz-hello-world|'
+    'Up clears it'               'echo zz-' $'\e[A'                 'echo zz-hello-world|'
+    '^R refetches for the pick'  'echo zz-' $'\x12'                 'ls -la| --color'
+    'Tab refetches'              'ls ~/zzun' $'\t'                   'ls ~/zzuniq-dir/|deep'
+    'Esc Esc refetches'          'echo zz-' $'\e\e'                 'sudo echo zz-|again'
+    'paste refetches'            ''         $'\e[200~echo zz-\e[201~' 'echo zz-|hello-world'
+    '50-char buffer suggests'    ${long[1,50]} ''                   "${long[1,50]}|${long[51,-1]}"
+    '51-char buffer has none'    ${long[1,51]} ''                   "${long[1,51]}|"
+  )
+  local i km
+  local -a names keys want
+  for (( i = 1; i <= $#rows; i += 4 )); do
+    names+=${rows[i]}; keys+=($U "${rows[i+1]}" "${rows[i+2]}" $P); want+=${rows[i+3]}
+  done
+  # Executing rows last: each one adds to history.
+  keys+=($U 'echo zz-' $'\x1f' $U 'echo zz-' $'\r' $U $'exit\r')
+  names+=('^_ executes it' 'Enter runs only what was typed')
+  want+=('exec|echo zz-hello-world' 'exec|echo zz-')
+
+  for km in main viins; do
+    [[ $km == viins ]] && print -r -- 'bindkey -v' >> $SB_HOME/.config/zsh/keys.zsh
+    : >| $log; print -rl -- $seed >| $hist
+    sb_cmd MOCK_LOG=/dev/null MOCK_ATUIN_PICK='ls -la' ZZ_LOG=$log -- zsh -i
+    PTY_START=3 pty_keys 0.3 "${keys[@]}" -- $reply >/dev/null 2>&1
+    local -a got=(${(f)"$(<$log)"})
+    for (( i = 1; i <= $#want; i++ )); do
+      assert_eq "$km: ${names[i]}" "${want[i]}" "${got[i]-}"
+    done
+  done
+  cp $SB/keys.zsh.orig $SB_HOME/.config/zsh/keys.zsh
+  rm -f $SB_HOME/bin/atuin $SB_HOME/bin/fzf
 }
 
 t_run ${@:-bindings}
