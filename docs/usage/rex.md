@@ -53,7 +53,11 @@ Rex's own keys stay bound:
 
 Most app preferences are applied by chezmoi (`.chezmoitemplates/rex-defaults.plist`;
 refresh it with `scripts/rex-defaults-capture`). Restart Rex after an apply that changes
-them. These are set by hand, in Rex › Settings:
+them. Smooth cursor movement and smooth scrolling stay off: with them on, Rex 1.0.1 on
+macOS 27 with a ProMotion display stops repainting tabs until you switch tab, and then
+shows a frame one event behind.
+
+These are set by hand, in Rex › Settings:
 
 - Integrations: "Integrate with available agents" on (installs Rex's Claude skill and
   hook; check with `rex skill status`). "Let agents name sessions" off.

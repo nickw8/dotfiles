@@ -573,9 +573,9 @@
 	<key>Workspace.terminalFontPointSize</key>
 	<real>13</real>
 	<key>Workspace.terminalSmoothCursorMovement</key>
-	<true/>
+	<false/>
 	<key>Workspace.terminalSmoothScrolling</key>
-	<true/>
+	<false/>
 	<key>Workspace.toolbarBehavior</key>
 	<string>alwaysShow</string>
 	<key>Workspace.usesAdvancedCustomization</key>
