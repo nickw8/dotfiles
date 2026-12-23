@@ -23,12 +23,11 @@ aborts the apply on failure, so a config that doesn't parse never reaches `$HOME
   `~/.zsh_history`, which is only read and never modified. To restore it, delete
   `$XDG_STATE_HOME/zsh/history` and start a new shell: it reseeds from `~/.zsh_history`.
   Commands run since the seed are only in the deleted file and in atuin.
-- **Back to Zinit:** Zinit was removed in `cb9fb20`, and its dirs are left on disk. Restore
-  the previous config with
+- **Back to Zinit:** Zinit was removed in `cb9fb20`, and `.chezmoiremove` deletes its dirs
+  (`~/.local/share/zsh/zinit`) on apply. Restore the previous config with
   `git checkout 4df9e74 -- dot_zshrc dot_zshenv dot_zprofile dot_config/zsh .chezmoiremove && chezmoi apply`.
+  It re-clones Zinit and its plugins on the first shell start, so it needs network.
   That config sets no `HISTFILE`, so zsh saves no native history; atuin still records.
-- **Manual cleanup:** the old Zinit dirs under `~/.local/share/zsh/zinit` are unused. Delete
-  them once you no longer need the Zinit rollback.
 
 How startup works: `docs/architecture/zsh-startup.md`. The suite: `zsh tests/zsh/run.zsh`.
 

@@ -3,3 +3,5 @@
 # Moved into ~/.local/bin/dotfiles-refresh-shell-assets, or dead: autoloaded from here, they would still load.
 .config/zsh/functions/dotfiles_refresh_shell_assets
 .config/zsh/functions/check_zcompile
+# Zinit dirs, unused since cb9fb20. The "Back to Zinit" rollback (AGENTS.md) re-clones Zinit.
+.local/share/zsh/zinit
