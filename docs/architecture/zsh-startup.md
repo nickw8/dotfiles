@@ -10,7 +10,15 @@ Non-interactive shells (`zsh -c`) read only `~/.zshenv`. It sets `PATH`, includi
 mise shims dir, plus XDG, locale, pager and editor variables. Login shells then read
 `~/.zprofile`, which only puts the `PATH` order back after `path_helper` reorders it.
 
+The two diagrams below come from `docs/architecture/diagrams/zsh-startup.drawio`, which
+you can edit in draw.io. After an edit, re-export the PNGs with
+`uv run ~/.claude/skills/diagram/scripts/drawio.py export docs/architecture/diagrams/zsh-startup.drawio --png-dir docs/architecture/diagrams`
+and delete the PDF it writes beside the file. `docs.test.zsh` checks that page 1 lists the
+same steps, in the same order, as `dot_zshrc`.
+
 ## Startup sequence
+
+![Startup order: shell kinds, the 11 .zshrc steps in order, and the ordering rules they carry](diagrams/zsh-startup-1.png)
 
 `~/.zshrc` (`dot_zshrc`) sources one named file per step, in this order, with no wildcard
 sourcing:
@@ -99,6 +107,8 @@ sudo bind when they load.
 `menuselect` also binds `^o` to `accept-and-infer-next-history`.
 
 ## Caching and invalidation
+
+![Cache writers: what chezmoi apply, mise postinstall and the running shell each write, and what invalidates it](diagrams/zsh-startup-2.png)
 
 | cache | written by | invalidated when |
 |---|---|---|
