@@ -551,7 +551,7 @@
 	<key>Workspace.experiments.usesNewQuickSwitcher</key>
 	<true/>
 	<key>Workspace.interfaceStyle</key>
-	<string>blendTheme</string>
+	<string>useTheme</string>
 	<key>Workspace.lightThemeID</key>
 	<string>merino-light</string>
 	<key>Workspace.paneDensity</key>
@@ -579,7 +579,7 @@
 	<key>Workspace.terminalSmoothScrolling</key>
 	<false/>
 	<key>Workspace.toolbarBehavior</key>
-	<string>alwaysShow</string>
+	<string>hidden</string>
 	<key>Workspace.usesAdvancedCustomization</key>
 	<true/>
 	<key>Workspace.windowTransparencyPercent</key>
