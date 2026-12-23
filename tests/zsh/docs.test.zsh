@@ -1,6 +1,6 @@
 #!/usr/bin/env zsh
 # AC-22: the startup docs match the code. docs/architecture/zsh-startup.md lists the files
-# .zshrc sources in their real order, its plugin and key-binding matrices match plugins.zsh
+# .zshrc sources in their real order (so does page 1 of diagrams/zsh-startup.drawio), its plugin and key-binding matrices match plugins.zsh
 # and keys.zsh, AGENTS.md has the rollback section and the patterns index has a zsh module.
 # Usage: zsh tests/zsh/docs.test.zsh
 source ${0:A:h}/lib.zsh
@@ -41,6 +41,28 @@ local -a doc_seq=(${(f)"$(section $DOC 'Startup sequence' | seq_tokens)"})
 local -a rc_seq=(${(f)"$(seq_tokens < $REPO/dot_zshrc)"})
 (( $#rc_seq > 10 )) && ok "dot_zshrc has ${#rc_seq} startup steps" || fail "dot_zshrc steps parsed" "${#rc_seq}"
 assert_eq "zsh-startup.md sequence matches dot_zshrc order" "${(j: > :)rc_seq}" "${(j: > :)doc_seq}"
+
+# Diagram page 1: same steps, same order. DRAWIO= points it at another copy (a mutation check).
+DRAWIO=${DRAWIO:-$REPO/docs/architecture/diagrams/zsh-startup.drawio}
+# drawio_labels FILE — the cell labels of the first page, in document order, HTML stripped.
+drawio_labels() {
+  local s=$(<$1) v
+  s=${${s#*<diagram }%%</diagram>*}
+  while [[ $s =~ ' value="([^"]*)"' ]]; do
+    v=${match[1]//&amp;/&}
+    v=${${${${v//&lt;/<}//&gt;/>}//&quot;/\"}//&#10;/$'\n'}
+    v=${v//<br>/$'\n'}
+    print -r -- ${v//<[^>]#>/}
+    s=${s[MEND+1,-1]}
+  done
+}
+if [[ -f $DRAWIO ]]; then
+  local -a dia_seq=(${(f)"$(drawio_labels $DRAWIO | seq_tokens)"})
+  assert_eq "zsh-startup.drawio page 1 matches dot_zshrc order" "${(j: > :)rc_seq}" "${(j: > :)dia_seq}"
+else
+  fail "zsh-startup.drawio exists" $DRAWIO
+fi
+
 local f
 for f in ${doc_seq:#(instant-prompt|mise-activate)}; do
   [[ -f $REPO/$f ]] && ok "$f exists" || fail "$f exists"
