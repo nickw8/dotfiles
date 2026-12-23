@@ -2,11 +2,14 @@
 # dirs — Sesh's frecency list_command (spec D-5, docs/architecture/workspace.md).
 # zoxide's ranked history, then every repo and task worktree under ~/projects at depth
 # 1 and 2 with score 0. Fixed-depth globs only: no git call, no **, missing dirs skipped.
-zoxide query --list --score 2>/dev/null
-for d in "$HOME"/projects/*/.git "$HOME"/projects/*/*/.git; do
-	[ -e "$d" ] && printf '0 %s\n' "${d%/.git}"
-done
-for d in "$HOME"/projects/*/.claude/worktrees/* "$HOME"/projects/*/*/.claude/worktrees/*; do
-	[ -d "$d" ] && printf '0 %s\n' "$d"
-done
+# A path zoxide already ranks is listed once, with its zoxide score.
+{
+	zoxide query --list --score 2>/dev/null
+	for d in "$HOME"/projects/*/.git "$HOME"/projects/*/*/.git; do
+		[ -e "$d" ] && printf '0 %s\n' "${d%/.git}"
+	done
+	for d in "$HOME"/projects/*/.claude/worktrees/* "$HOME"/projects/*/*/.claude/worktrees/*; do
+		[ -d "$d" ] && printf '0 %s\n' "$d"
+	done
+} | awk '{ p = $0; sub(/^ *[0-9.]+ /, "", p) } !seen[p]++'
 exit 0
