@@ -142,7 +142,7 @@ case_picker() {
 }
 
 # autosuggest — AC-1: every bound widget leaves the suggestion right, in a PTY, in main
-# (emacs) and viins. Expected values follow zsh-autosuggestions' own widget lists (CLEAR,
+# and viins. Expected values follow zsh-autosuggestions' own widget lists (CLEAR,
 # ACCEPT, modify for the rest) and BUFFER_MAX_SIZE=50. A probe widget on ^X^P logs
 # "BUFFER|POSTDISPLAY"; it is on the IGNORE list, so autosuggestions leaves it unwrapped
 # and it sees the live suggestion. preexec logs "exec|<command>" for the executing rows.
@@ -156,7 +156,8 @@ case_autosuggest() {
   # Most recent last: the history strategy suggests the newest match. Re-seeded per run,
   # since a run's own `echo zz-` would then be the newest (empty) match.
   local -a seed=(": 1700000001:0;ls -la --color" ": 1700000002:0;ls ~/zzuniq-dir/deep"
-    ": 1700000003:0;sudo echo zz-again" ": 1700000004:0;$long" ": 1700000005:0;echo zz-hello-world")
+    ": 1700000003:0;sudo echo zz-again" ": 1700000004:0;$long" ": 1700000005:0;echo zz-a-b"
+    ": 1700000006:0;echo zz-a-bc" ": 1700000007:0;echo zz-hello-world")
   cp $SB_HOME/.config/zsh/keys.zsh $SB/keys.zsh.orig
   print -r -- '_zz_mock_first() { path=($HOME/bin $path) }; precmd_functions+=(_zz_mock_first)
 zz-probe() { print -r -- "$BUFFER|$POSTDISPLAY" >> $ZZ_LOG }
@@ -167,11 +168,14 @@ _zz_exec() { print -r -- "exec|$1" >> $ZZ_LOG }; preexec_functions+=(_zz_exec)' 
     >> $SB_HOME/.config/zsh/keys.zsh
 
   # row: name, text typed after ^U, then one key (each written whole), expected probe line.
+  # Up is pressed twice to land on the older `echo zz-a-b` (prefix search skips a line
+  # equal to the prefix): a refetch would suggest "c" there, so only a clearing widget
+  # leaves it empty.
   local -a rows=(
     'shows the suggestion'       'echo zz-' ''                      'echo zz-|hello-world'
     '^  accepts it'              'echo zz-' $'\x00'                 'echo zz-hello-world|'
     'Right arrow accepts it'     'echo zz-' $'\e[C'                 'echo zz-hello-world|'
-    'Up clears it'               'echo zz-' $'\e[A'                 'echo zz-hello-world|'
+    'Up clears it'               'echo zz-a' $'\e[A\e[A'           'echo zz-a-b|'
     '^R refetches for the pick'  'echo zz-' $'\x12'                 'ls -la| --color'
     'Tab refetches'              'ls ~/zzun' $'\t'                   'ls ~/zzuniq-dir/|deep'
     'Esc Esc refetches'          'echo zz-' $'\e\e'                 'sudo echo zz-|again'
