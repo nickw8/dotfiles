@@ -45,7 +45,8 @@ rex.bind(P .. "g", "ws_float_git")
 rex.bind(P .. "t", "ws_adopt_task")
 
 -- Agents and help.
-rex.bind(P .. "a", "client.sidebar.activity.toggle")
+-- Change Session: Rex's centered, searchable session switcher; the Activity sidebar stays on cmd+.
+rex.bind(P .. "a", "session.switch")
 rex.bind(P .. "shift+/", "client.key_hints.show")
 
 -- Panes and tabs.

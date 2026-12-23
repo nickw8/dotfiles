@@ -15,7 +15,7 @@ follow common tmux `C-a` layouts. Why a prefix: [ADR 0001](../adr/0001-workspace
 | `ctrl+a>b` | previous workspace (`sesh last`) |
 | `ctrl+a>r` | project scripts (`sesh scripts`) |
 | `ctrl+a>t` | adopt task: rename this session to its worktree's name |
-| `ctrl+a>a` | Activity sidebar (Blocked first) |
+| `ctrl+a>a` | Change Session: centered, searchable session switcher |
 | `ctrl+a>p` / `e` / `g` | toggle the scratch shell / nvim / LazyGit float |
 | `ctrl+a>v` / `s` | split right / down, in the workspace root |
 | `ctrl+a>c` | new tab, in the workspace root |
@@ -44,7 +44,7 @@ Rex's own keys stay bound:
 
 - Ctrl+A at line start in zsh or Claude Code: press it twice, or use `Home`. In nvim,
   increment is `ctrl+a>ctrl+a`.
-- A blocked agent in another workspace: `ctrl+a>a`, pick it, then `alt+cmd+[` to get back.
+- A blocked agent in another workspace: `cmd+.`, pick it, then `alt+cmd+[` to get back.
 - `rex config check ~/.config/rex/init.lua` validates the config without reloading it.
 - `zsh tests/workspace/check.zsh rex` checks every prefix key is bound and no
   macOS-reserved Cmd key is.

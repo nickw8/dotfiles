@@ -57,8 +57,11 @@ last editor session (persistence.nvim; `nvim <file>` does not).
 
 ## Agents
 
-- `ctrl+a>a` (or `cmd+.`) opens the Activity sidebar, grouped by priority
-  (`activityGrouping = priority`), Blocked first.
+- `ctrl+a>a` opens Change Session (`session.switch`), a centered switcher with fuzzy search.
+  It is centered only with the experimental New Quick Switcher on
+  (`experiments.usesNewQuickSwitcher`, synced); without it, it pins to the tab bar.
+- `cmd+.` toggles the Activity sidebar, grouped by priority (`activityGrouping = priority`),
+  Blocked first.
 - `cmd+p` jumps to any session, agent or block by name. `alt+cmd+[` (or `ctrl+a>b`)
   goes back.
 - Notifications (Rex › Settings › Notifications): system notification and sound for
@@ -149,7 +152,8 @@ for k in appearance darkThemeID lightThemeID customThemes interfaceStyle \
   toolbarBehavior sidebarCollapsed terminalFontPointSize terminalCursorRounded \
   terminalSmoothCursorMovement terminalSmoothScrolling terminalClipboardReadAccess \
   terminalCustomSchemeLinks cursorShader cursorShadersEnabled quickTerminalStyle \
-  usesAdvancedCustomization experiments.isAdvancedAppearanceEnabled activityGrouping; do
+  usesAdvancedCustomization experiments.isAdvancedAppearanceEnabled \
+  experiments.usesNewQuickSwitcher activityGrouping; do
   defaults delete com.superlogical.rex "Workspace.$k"
 done
 for k in SUAutomaticallyUpdate SUEnableAutomaticChecks rex.agents.names-sessions \

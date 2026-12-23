@@ -25,6 +25,8 @@ allow=(
   Workspace.terminalClipboardReadAccess Workspace.terminalCustomSchemeLinks
   Workspace.cursorShader Workspace.cursorShadersEnabled Workspace.quickTerminalStyle
   Workspace.usesAdvancedCustomization Workspace.experiments.isAdvancedAppearanceEnabled
+  # switcher: centered Change Session (ctrl+a>a), not pinned to the tab bar
+  Workspace.experiments.usesNewQuickSwitcher
   # activity
   Workspace.activityGrouping
   # app (rex.agents.names-sessions is false per D-19: Sesh finds workspaces by name)

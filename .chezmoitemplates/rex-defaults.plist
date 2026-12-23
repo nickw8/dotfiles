@@ -548,6 +548,8 @@
 	<string>custom-DD59CB25-AA9C-47C0-BF9F-6803472E19BB</string>
 	<key>Workspace.experiments.isAdvancedAppearanceEnabled</key>
 	<true/>
+	<key>Workspace.experiments.usesNewQuickSwitcher</key>
+	<true/>
 	<key>Workspace.interfaceStyle</key>
 	<string>blendTheme</string>
 	<key>Workspace.lightThemeID</key>
