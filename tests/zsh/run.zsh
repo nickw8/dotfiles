@@ -14,6 +14,7 @@ local -a suite=(
   "prompt.test.zsh aws"
   "assets.test.zsh atomic nu"
   "docs.test.zsh"
+  "usage-docs.test.zsh"
 )
 for t in $suite; do
   print -r -- "## $t"

@@ -91,6 +91,16 @@ Every `chezmoi apply` first runs `.chezmoiscripts/run_before_10-zsh-check.sh.tmp
 the source into a sandbox HOME, syntax-checks every zsh file and runs a startup smoke test,
 and it aborts the apply if any of that fails.
 
+## Usage
+
+How to use each area day to day: keys, tips and links to the tools' own docs.
+
+- [zsh](docs/usage/zsh.md): startup files, prod guards, key bindings
+- [Pickers](docs/usage/pickers.md): fzf-tab Tab completion and zoxide `cd`
+- [Completion](docs/usage/completion.md): native completers, mise stubs, carapace
+- [mise](docs/usage/mise.md): tools, versions, per-project config
+- [atuin](docs/usage/atuin.md): history search and sync
+
 ## Layout
 
 | Path | Purpose |

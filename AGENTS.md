@@ -38,18 +38,14 @@ Not built yet, from the zsh-performance-architecture work:
 - A guard for atmos: atmos runs terraform directly, so it is unguarded today.
 - Tab completion for atmos. It needs a global atmos in mise, so the refresh hook can run
   `atmos completion zsh`.
-- A full bug sweep of zsh-autosuggestions.
-- One picker look: zoxide's `cd x<Space><Tab>` picker (`_ZO_FZF_OPTS`) should match fzf-tab's
-  list (`zstyle ':fzf-tab:*' fzf-flags`). Today they differ in border, height and layout.
 - Pin mise tool versions. Every tool is `latest` today, and auto-prune is on.
 - Guards: read the url from liquibase's `liquibase.properties`, and handle kubectl
   `--kubeconfig` with multiple files.
 - A WSL CI runner for `tests/zsh`.
-- Move ZDOTDIR to `$XDG_CONFIG_HOME/zsh`, so `.zshrc` and `.zprofile` live under
-  `dot_config/zsh`.
 - A parity review for Nushell.
-- User READMEs per area (usage, key bindings, tips, links to the tools' docs), zsh first,
-  then mise, atuin and the rest.
+- Once engineer-claude's setup-engineer renames its mise markers to `engineer-claude
+  setup-engineer` (handoff `chezmoi/mise-zshenv-path_engineer-claude.md`), adopt the new
+  markers in `dot_zshenv`.
 
 ## Agent skills
 
