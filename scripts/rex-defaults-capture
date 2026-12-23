@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# rex-defaults-capture — copy the live, allowlisted Rex app preferences into the source
+# (spec D-18). Run after changing a setting in Rex's UI, then `chezmoi diff` and commit.
+#
+# The allowlist below is the only list of synced keys; the apply script
+# (.chezmoiscripts/run_onchange_after_30-rex-defaults.sh.tmpl) writes whatever keys the
+# captured plist holds. Never add a volatile or machine-bound key (window frames,
+# lastFocusedSession, programActivitySeen, RexSync.servers, rex.local-server.*,
+# SULastCheckTime, NSOSPLastRootDirectory, Onboarding.*, Shortcuts.*Prompt).
+set -euo pipefail
+
+domain=com.superlogical.rex
+out="$(cd "$(dirname "$0")/.." && pwd)/.chezmoitemplates/rex-defaults.plist"
+
+allow=(
+  # appearance
+  Workspace.appearance Workspace.darkThemeID Workspace.lightThemeID Workspace.customThemes
+  Workspace.interfaceStyle Workspace.windowTransparencyPercent Workspace.paneDensity
+  Workspace.tabStyle Workspace.tabBarEdge Workspace.tabIconTintMode Workspace.toolbarBehavior
+  Workspace.sidebarCollapsed
+  # terminal
+  Workspace.terminalFontPointSize Workspace.terminalCursorRounded
+  Workspace.terminalSmoothCursorMovement Workspace.terminalSmoothScrolling
+  Workspace.terminalClipboardReadAccess Workspace.terminalCustomSchemeLinks
+  Workspace.cursorShader Workspace.cursorShadersEnabled Workspace.quickTerminalStyle
+  Workspace.usesAdvancedCustomization Workspace.experiments.isAdvancedAppearanceEnabled
+  # activity
+  Workspace.activityGrouping
+  # app (rex.agents.names-sessions is false per D-19: Sesh finds workspaces by name)
+  SUAutomaticallyUpdate SUEnableAutomaticChecks rex.agents.names-sessions
+  rex.server.automatic-restart-enabled rex.developer-mode-enabled
+)
+
+tmp=$(mktemp)
+trap 'rm -f "$tmp"' EXIT
+defaults export "$domain" "$tmp"
+plutil -convert xml1 "$tmp"
+
+# Drop every top-level key not on the allowlist. Top-level keys sit at one tab of indent.
+while IFS= read -r key; do
+  keep=0
+  for a in "${allow[@]}"; do [[ $key == "$a" ]] && keep=1 && break; done
+  (( keep )) || plutil -remove "${key//./\\.}" "$tmp"
+done < <(sed -n 's/^\t<key>\(.*\)<\/key>$/\1/p' "$tmp")
+
+chmod 644 "$tmp"   # mktemp makes it 0600
+mv "$tmp" "$out"
+trap - EXIT
+echo "rex-defaults-capture: wrote $(sed -n 's/^\t<key>.*/x/p' "$out" | wc -l | tr -d ' ') keys to $out"

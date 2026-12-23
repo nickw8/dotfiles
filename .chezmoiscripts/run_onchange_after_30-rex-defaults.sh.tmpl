@@ -1,0 +1,28 @@
+{{- if eq .chezmoi.os "darwin" -}}
+#!/usr/bin/env zsh
+# Write the allowlisted Rex app preferences (spec D-18) from
+# .chezmoitemplates/rex-defaults.plist, one `defaults write` per key. Never
+# `defaults import`: it replaces the whole domain and wipes the sync and route keys.
+# Keys not in the plist are left alone. The running app may not pick a change up until
+# Rex restarts. Refresh the plist from the UI with scripts/rex-defaults-capture.
+#
+# chezmoi re-runs this whenever the embedded plist changes.
+# Usage: <script> [domain]   (default com.superlogical.rex; tests pass a scratch domain)
+emulate -L zsh
+setopt err_exit pipe_fail
+
+local domain=${1:-com.superlogical.rex}
+local src=$(mktemp) key
+trap 'rm -f $src' EXIT
+cat > $src <<'REX_DEFAULTS_PLIST'
+{{ include ".chezmoitemplates/rex-defaults.plist" }}
+REX_DEFAULTS_PLIST
+
+local -i n=0
+# Top-level keys sit at one tab of indent; plutil keypaths need literal dots escaped.
+for key in ${(f)"$(sed -n 's/^\t<key>\(.*\)<\/key>$/\1/p' $src)"}; do
+  defaults write $domain $key "$(plutil -extract ${key//./\\.} xml1 -o - $src)"
+  (( ++n ))
+done
+print -r -- "rex-defaults: wrote $n keys to $domain"
+{{ end -}}
