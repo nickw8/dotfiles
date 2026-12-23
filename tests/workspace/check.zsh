@@ -39,20 +39,18 @@ ws_render() {
     --persistent-state $dest.boltdb --exclude scripts,externals --no-tty --force $dest/.config
 }
 
-# ws_registry — a stub `workspace.sh show` in the sandbox: infrastructure (aliases atmos,
-# infra) and beta, whose folder is b-old. Same table the real script prints.
+# ws_registry — a registry index in the sandbox: infrastructure (aliases atmos, infra) and
+# beta, whose folder is b-old. Same table `workspace.sh refresh` writes.
+WS_INDEX_HEAD='| Name | Aliases | Purpose | Path | URL |'
 ws_registry() {
-  local f=$SB_HOME/.claude/skills/workspace/scripts/workspace.sh
+  local f=$SB_HOME/.claude/workspace/index.md
   mkdir -p ${f:h}
-  print -r -- '#!/bin/sh
-cat <<EOF
-# Workspace index
-| Name | Aliases | Purpose | Path | URL |
+  print -r -- "# Workspace index
+
+$WS_INDEX_HEAD
 |------|---------|---------|------|-----|
 | infrastructure | atmos, infra | IaC | ~/projects/g/infrastructure | https://example.invalid/i |
-| beta |  | renamed folder | ~/projects/b-old | https://example.invalid/b |
-EOF' >| $f
-  chmod +x $f
+| beta |  | renamed folder | ~/projects/b-old | https://example.invalid/b |" >| $f
 }
 
 # ws_fixture — repos and worktrees under the sandbox ~/projects (AC-4), plus zoxide
@@ -143,8 +141,9 @@ case_discovery() {
     ok "discovery: no Sesh frecency store" || fail "discovery: sesh connect wrote frecency.txt"
 }
 
-# AC-25. Short-name rules come from the registry by path; without it, none, and the
-# picker still lists the repo.
+# AC-25. Short-name rules come from the registry index by path; without it, none, and the
+# picker still lists the repo. A table the template cannot read fails the render, and
+# rendering never writes the index.
 case_registry() {
   ws_sandbox; ws_registry; ws_render >/dev/null || { fail "registry: render"; return }
   ws_fixture
@@ -154,10 +153,19 @@ case_registry() {
     assert_eq "registry: it replaces with ${p#*:}" "replace = '${p#*:}\${1}'" \
       "$(grep -A1 "^find = '\^~/projects/${p%:*}(" $toml | tail -1)"
   done
+  local index=$SB_HOME/.claude/workspace/index.md
+  local sum=$(shasum $index)
+  assert_eq "registry: render leaves the index alone" $sum "$(ws_render >/dev/null; shasum $index)"
+  sed -i '' 's/| Aliases |/| Alias |/' $index
+  ws_render >/dev/null 2>&1 && fail "registry: a renamed column fails the render" ||
+    ok "registry: a renamed column fails the render"
+  ws_registry; sed -i '' 's/| IaC |/|/' $index
+  ws_render >/dev/null 2>&1 && fail "registry: a short row fails the render" ||
+    ok "registry: a short row fails the render"
   rm -r $SB_HOME/.claude
-  ws_render >/dev/null || { fail "registry: render without workspace.sh"; return }
-  assert_eq "registry: no alias rules without workspace.sh" 0 "$(grep -c "^find = '\^~/projects/[^(]\+(" $toml)"
-  assert_eq "registry: repo still listed without workspace.sh" 1 \
+  ws_render >/dev/null || { fail "registry: render without the index"; return }
+  assert_eq "registry: no alias rules without the index" 0 "$(grep -c "^find = '\^~/projects/[^(]\+(" $toml)"
+  assert_eq "registry: repo still listed without the index" 1 \
     "$(count_lines "$(ws_names)" "~/projects/g/infrastructure")"
 }
 

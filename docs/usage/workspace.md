@@ -18,7 +18,8 @@ tabs, panes, floats and agents. Keys: [rex.md](rex.md). Design and ownership:
   not-yet-opened dir shows as its `~/` path in the picker.
 - Short names come from the team registry: `/workspace` or
   `~/.claude/skills/workspace/scripts/workspace.sh show` (the Aliases column). After a
-  registry change or a new clone, run `chezmoi apply`.
+  registry change or a new clone, run `workspace.sh refresh`, then `chezmoi apply`:
+  the render reads `~/.claude/workspace/index.md` as it stands and never refreshes it.
 
 **Task lifecycle** (engineer-claude):
 

@@ -13,17 +13,29 @@ list_command = "{{ .chezmoi.homeDir }}/.config/sesh/dirs"
 
 # Names. Rules apply in order, each seeing the previous result (see the sesh README).
 
-# 1. Registry repos (workspace.sh show): the clone and its task worktrees get the shortest
-#    of name and aliases (a tie goes to the alias the name starts with: infrastructure is
-#    infra, not atmos). No workspace.sh: no rules, names fall back to basenames.
-{{- $ws := joinPath .chezmoi.homeDir ".claude/skills/workspace/scripts/workspace.sh" }}
-{{- if stat $ws }}
-{{-   range (output "sh" "-c" "\"$0\" show 2>/dev/null || true" $ws | splitList "\n") }}
+# 1. Registry repos (~/.claude/workspace/index.md, which `workspace.sh refresh` writes): the
+#    clone and its task worktrees get the shortest of name and aliases (a tie goes to the
+#    alias the name starts with: infrastructure is infra, not atmos). No index: no rules,
+#    names fall back to basenames. An index whose table this template cannot read fails the
+#    render instead of dropping the rules. The index is read, never refreshed: rendering
+#    must not write ~/.claude (docs/architecture/change-impact.md).
+{{- $index := joinPath .chezmoi.homeDir ".claude/workspace/index.md" }}
+{{- if stat $index }}
+{{-   $header := false }}
+{{-   range (include $index | splitList "\n") }}
 {{-     $cols := splitList "|" . }}
-{{-     if and (eq (len $cols) 7) (not (contains "'" .)) }}
+{{-     if hasPrefix "| Name " . }}
+{{-       if not (and (eq (len $cols) 7) (eq (index $cols 2 | trim) "Aliases") (eq (index $cols 4 | trim) "Path")) }}
+{{-         fail (printf "sesh.toml: %s: header %q is not | Name | Aliases | Purpose | Path | URL |; update sesh.toml.tmpl" $index .) }}
+{{-       end }}
+{{-       $header = true }}
+{{-     else if and $header (hasPrefix "| " .) }}
+{{-       if ne (len $cols) 7 }}
+{{-         fail (printf "sesh.toml: %s: row %q does not have 5 columns" $index .) }}
+{{-       end }}
 {{-       $name := index $cols 1 | trim }}
 {{-       $path := index $cols 4 | trim }}
-{{-       if and $name (regexMatch "^(~/|/)" $path) }}
+{{-       if and $name (regexMatch "^(~/|/)" $path) (not (contains "'" .)) }}
 {{-         $short := $name }}
 {{-         range (index $cols 2 | splitList ",") }}
 {{-           $a := trim . }}
@@ -37,6 +49,9 @@ replace = '{{ $short }}${1}'
 regex = true
 {{-       end }}
 {{-     end }}
+{{-   end }}
+{{-   if not $header }}
+{{-     fail (printf "sesh.toml: %s has no | Name | Aliases | … table; update sesh.toml.tmpl" $index) }}
 {{-   end }}
 {{- end }}
 

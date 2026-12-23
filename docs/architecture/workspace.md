@@ -49,8 +49,10 @@ calls and a second naming rule); zoxide alone (misses never-visited worktrees).
 
 **Naming** is Sesh's native namer with `[[name_substitution]]` regex rules, no naming
 code. Rules anchored to each registry clone's path (generated at `chezmoi apply` from
-`workspace.sh show`, by `origin` URL) come first, then the ticket-key rules. Without
-`workspace.sh` no alias rules render and names fall back to basenames. Sesh 2.39.0 names
+`~/.claude/workspace/index.md`, the table `workspace.sh refresh` writes, by `origin` URL)
+come first, then the ticket-key rules. The render only reads the index, so applying never
+writes `~/.claude`; a table it cannot parse fails the apply rather than dropping the rules.
+Without the index no alias rules render and names fall back to basenames. Sesh 2.39.0 names
 only at `sesh connect`, so the picker lists unopened dirs as `~/` paths.
 
 **Root.** Rex has no session root, so `root.lua` derives one per action: the focused
